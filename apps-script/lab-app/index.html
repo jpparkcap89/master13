@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  /* 프론트엔드(홀): 손님이 보는 화면 */
+  body { margin: 0; padding: 20px; background: #f4f7ff; color: #24324a; font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  .box { max-width: 720px; margin: 0 auto 16px; background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(50, 68, 110, .1); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #5f6b80; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+  select, input, textarea { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #cfd8ea; border-radius: 10px; background: #fff; }
+  textarea { min-height: 96px; resize: vertical; }
+  .name { background: #eef3ff; }
+  .levels { display: flex; gap: 8px; margin-top: 10px; }
+  .levels button { flex: 1; padding: 10px; border: 1px solid #cfd8ea; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .levels button.on { background: #3b63f6; color: #fff; border-color: #3b63f6; }
+  .std { font-size: 14px; color: #5f6b80; margin: 10px 0 0; }
+  .save { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 12px; background: #3b63f6; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .save:disabled { opacity: .6; }
+  #msg { min-height: 1.3em; margin: 10px 0 0; font-size: 14px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e6ebf5; vertical-align: top; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>📝 성취기준 기록 앱</h1>
+    <p class="sub">반과 번호를 고르면 이름이 자동으로 들어가고, 성취수준 예시 문장을 골라 고쳐 쓸 수 있습니다.</p>
+
+    <div class="grid">
+      <label>기록자<input id="recorder" placeholder="선생님 이름"></label>
+      <label>반<select id="ban"></select></label>
+      <label>번호<select id="no"></select></label>
+      <label>이름<input id="name" class="name" readonly></label>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label>학년군<select id="grade">
+        <option>1~2학년군</option><option>3~4학년군</option><option selected>5~6학년군</option>
+      </select></label>
+      <label>교과<select id="subject"></select></label>
+    </div>
+    <label style="margin-top:10px">성취기준<select id="code"></select></label>
+    <p class="std" id="stdText"></p>
+    <div class="levels" id="levels">
+      <button type="button" data-l="A">A 수준 예시</button>
+      <button type="button" data-l="B">B 수준 예시</button>
+      <button type="button" data-l="C">C 수준 예시</button>
+    </div>
+    <label style="margin-top:10px">기록 내용 (예시를 고른 뒤 고쳐 쓰세요)<textarea id="text"></textarea></label>
+    <button class="save" id="save" type="button">시트에 저장</button>
+    <p id="msg"></p>
+  </div>
+
+  <div class="box">
+    <h1 style="font-size:18px">📋 최근 기록</h1>
+    <table><thead><tr><th>일시</th><th>학생</th><th>성취기준</th><th>수준</th><th>내용</th></tr></thead><tbody id="list"></tbody></table>
+  </div>
+
+<script>
+  // 학생명부, 성취기준, 고른 수준을 기억해 두는 변수
+  let roster = [], standards = [], level = '';
+  const $ = id => document.getElementById(id);
+  const opt = (v, t) => '<option value="' + v + '">' + (t || v) + '</option>';
+
+  // 백엔드(Code.gs)의 함수를 부르는 방법: google.script.run.함수이름(값)
+  google.script.run.withSuccessHandler(start).getStart();
+  loadStandards();
+  $('recorder').value = localStorage.getItem('recorder') || '';
+
+  function start(d) {
+    roster = d.roster;
+    const bans = [...new Set(roster.map(s => s.ban))];
+    $('ban').innerHTML = bans.map(b => opt(b, b + '반')).join('');
+    fillNo();
+    showList(d.records);
+  }
+  function fillNo() {
+    const list = roster.filter(s => s.ban === $('ban').value);
+    $('no').innerHTML = list.map(s => opt(s.no, s.no + '번')).join('');
+    fillName();
+  }
+  function fillName() {   // 반 + 번호 → 이름 자동 입력
+    const s = roster.find(s => s.ban === $('ban').value && s.no === $('no').value);
+    $('name').value = s ? s.name : '';
+  }
+  function loadStandards() {
+    $('subject').innerHTML = opt('', '불러오는 중…');
+    google.script.run.withSuccessHandler(list => {
+      standards = list;
+      const subjects = [...new Set(list.map(s => s.subject))];
+      $('subject').innerHTML = subjects.map(s => opt(s)).join('');
+      fillCode();
+    }).getStandards($('grade').value);
+  }
+  function fillCode() {
+    const list = standards.filter(s => s.subject === $('subject').value);
+    $('code').innerHTML = list.map(s => opt(s.code, '[' + s.code + '] ' + s.text.slice(0, 40))).join('');
+    showStd();
+  }
+  function current() { return standards.find(s => s.code === $('code').value); }
+  function showStd() { const s = current(); $('stdText').textContent = s ? s.text : ''; }
+
+  $('ban').onchange = fillNo;
+  $('no').onchange = fillName;
+  $('grade').onchange = loadStandards;
+  $('subject').onchange = fillCode;
+  $('code').onchange = showStd;
+  $('levels').onclick = e => {   // A·B·C 예시 문장을 기록 칸에 넣기
+    const b = e.target.closest('button'); if (!b || !current()) return;
+    level = b.dataset.l;
+    document.querySelectorAll('#levels button').forEach(x => x.classList.toggle('on', x === b));
+    $('text').value = current()[level];
+    $('text').focus();
+  };
+
+  $('save').onclick = () => {
+    const s = current();
+    const r = { recorder: $('recorder').value.trim(), ban: $('ban').value, no: $('no').value, name: $('name').value,
+                subject: $('subject').value, grade: $('grade').value, code: s ? s.code : '', level: level, text: $('text').value.trim() };
+    if (!r.recorder || !r.text) { $('msg').textContent = '기록자와 기록 내용을 입력해 주세요.'; return; }
+    localStorage.setItem('recorder', r.recorder);
+    $('save').disabled = true; $('msg').textContent = '저장 중…';
+    google.script.run
+      .withSuccessHandler(list => { showList(list); $('msg').textContent = '✅ ' + r.name + ' 학생 기록을 시트에 저장했습니다.'; $('text').value = ''; $('save').disabled = false; })
+      .withFailureHandler(err => { $('msg').textContent = '⚠️ ' + err.message; $('save').disabled = false; })
+      .addRecord(r);
+  };
+
+  function showList(rows) {
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    $('list').innerHTML = rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[2] + '-' + r[3] + ' ' + r[4]) + '</td><td>' + esc(r[7]) +
+      '</td><td>' + esc(r[8]) + '</td><td>' + esc(r[9]) + '</td></tr>').join('') || '<tr><td colspan="5">아직 기록이 없습니다.</td></tr>';
+  }
+</script>
+</body>
+</html>

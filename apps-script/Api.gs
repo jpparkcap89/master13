@@ -15,6 +15,7 @@
  *   GET  ?action=site                           → 13기 사이트: 앱 이름, 공지, 링크, 멤버(공개 항목만)
  *   POST {action:'ggLogin', password}            → 멤버 전체(연락처 포함), 역할(user/admin)
  *   POST {action:'ggUpdate', password, id, data} → 멤버 한 명의 정보 수정
+ *   GET  ?action=lab · ?action=labStd&grade=…  /  POST {action:'labAdd', …} → 실습 1부 성취기준 기록 앱 (맨 아래)
  *   POST {action:'ggSaveSite', password, appName?, page?, notices?, links?} → 첫 화면 내용 수정(연필 버튼)
  *   POST 본문은 Content-Type: text/plain 의 JSON 문자열로 보냅니다(브라우저 CORS 사전 요청을 피하기 위해).
  *
@@ -58,6 +59,8 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) || 'list';
     if (action === 'list') return json_({ ok: true, rows: listRows_() });
     if (action === 'site') return json_(Object.assign({ ok: true }, ggSite_()));
+    if (action === 'lab') return json_({ ok: true, roster: labRoster_(), records: labRecords_() });
+    if (action === 'labStd') return json_({ ok: true, standards: labStandards_(String(e.parameter.grade || '')) });
     if (action === 'ping') return json_({ ok: true, time: new Date().toISOString() });
     return json_({ ok: false, error: '알 수 없는 요청입니다.' });
   } catch (err) {
@@ -71,6 +74,7 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.action === 'ggLogin') return json_(Object.assign({ ok: true }, ggLogin_(body)));
     if (body.action === 'ggUpdate') { lock.waitLock(10000); return json_({ ok: true, member: ggUpdate_(body) }); }
+    if (body.action === 'labAdd') { lock.waitLock(10000); return json_({ ok: true, record: labAdd_(body) }); }
     if (body.action === 'ggSaveSite') { lock.waitLock(10000); return json_(Object.assign({ ok: true }, ggSaveSite_(body))); }
     checkCode_(body.code);
     lock.waitLock(10000); // 동시에 여러 명이 저장해도 행이 섞이지 않게 합니다
@@ -298,4 +302,67 @@ function ggSaveSite_(b) {
     ggReplaceRows_('Links', ['linkName', 'url'], list);
   }
   return ggSite_();
+}
+
+/* ───────────────────────── 실습 1부 · 성취기준 기록 앱 (master.cap89.com/lab/#part1) ─────────────────────────
+ * DB: 실습 시트(원본) — 학생명부(반, 번호, 이름) · 기록(기록일시 … 기록 내용) · 전체 데이터(성취기준)
+ *   GET  ?action=lab                 → { roster:[{ban,no,name}], records:[최근 200건] }
+ *   GET  ?action=labStd&grade=5~6학년군 → { standards:[{subject, area, code, text, A, B, C}] }
+ *   POST {action:'labAdd', recorder, ban, no, subject, grade, code, level, text}
+ * 학생 이름은 모두 가상 이름입니다. 스크립트 속성 LAB_CODE를 정해 두면 저장할 때 그 코드가 필요합니다.
+ */
+const LAB_SHEET_ID = '1wIuTsRn3GGFpjgZQx8Uoe6W9pESw_yE_S9SxWA1_5vQ';
+const LAB_HEAD = ['기록일시', '기록자', '반', '번호', '이름', '교과', '학년군', '성취기준 코드', '성취수준', '기록 내용'];
+
+function labSheet_(name) {
+  const sh = SpreadsheetApp.openById(LAB_SHEET_ID).getSheetByName(name);
+  if (!sh) throw new Error("실습 시트에 '" + name + "' 탭이 없습니다.");
+  return sh;
+}
+
+function labRoster_() {
+  const v = labSheet_('학생명부').getDataRange().getDisplayValues();
+  return v.slice(1).filter(r => r[0] && r[1] && r[2]).map(r => ({ ban: String(r[0]).trim(), no: String(r[1]).trim(), name: String(r[2]).trim() }));
+}
+
+function labRecords_() {
+  const sh = labSheet_('기록');
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const start = Math.max(2, last - 199);
+  return sh.getRange(start, 1, last - start + 1, LAB_HEAD.length).getDisplayValues()
+    .filter(r => r[4] || r[9])
+    .map(r => ({ at: r[0], recorder: r[1], ban: r[2], no: r[3], name: r[4], subject: r[5], grade: r[6], code: r[7], level: r[8], text: r[9] }))
+    .reverse();
+}
+
+function labStandards_(grade) {
+  const v = labSheet_('전체 데이터').getDataRange().getDisplayValues();
+  let h = -1, c = -1;
+  for (let i = 0; i < Math.min(v.length, 15) && h < 0; i++) { c = v[i].indexOf('성취기준 코드'); if (c >= 0) h = i; }
+  if (h < 0) throw new Error("'전체 데이터' 탭에서 머리글(성취기준 코드)을 찾지 못했습니다.");
+  const head = v[h].map(x => String(x).trim());
+  const col = k => head.indexOf(k);
+  const ci = { subject: col('교과'), area: col('영역 또는 단원'), code: c, text: col('성취기준 진술문'), A: col('A 성취수준'), B: col('B 성취수준'), C: col('C 성취수준'), grade: col('학년군') };
+  return v.slice(h + 1)
+    .filter(r => r[ci.code] && (!grade || r[ci.grade] === grade))
+    .map(r => ({ subject: r[ci.subject], area: r[ci.area], code: r[ci.code], text: r[ci.text], A: r[ci.A], B: r[ci.B], C: r[ci.C] }));
+}
+
+function labAdd_(b) {
+  const need = PropertiesService.getScriptProperties().getProperty('LAB_CODE');
+  if (need && String(b.labCode || '').trim() !== need) throw new Error('실습 코드가 맞지 않습니다.');
+  const recorder = clean_(b.recorder, 20);
+  const ban = clean_(b.ban, 5), no = clean_(b.no, 5);
+  const text = clean_(b.text, 1000);
+  if (!recorder) throw new Error('기록자 이름이 없습니다. 실습 페이지에서 이름을 입력해 주세요.');
+  if (!text) throw new Error('기록 내용을 입력해 주세요.');
+  const st = labRoster_().find(s => s.ban === ban && s.no === no);
+  if (!st) throw new Error('학생명부에서 ' + ban + '반 ' + no + '번 학생을 찾지 못했습니다.');
+  const level = ['A', 'B', 'C', ''].indexOf(b.level) >= 0 ? b.level : '';
+  const at = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  const row = [at, recorder, ban, no, st.name, clean_(b.subject, 20), clean_(b.grade, 20), clean_(b.code, 20), level, text];
+  const sh = labSheet_('기록');
+  sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row.map(String)]); // 글자 그대로 저장
+  return { at: at, recorder: recorder, ban: ban, no: no, name: st.name, subject: row[5], grade: row[6], code: row[7], level: level, text: text };
 }
