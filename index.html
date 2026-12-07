@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     <a href="#about">소개</a>
     <a href="#members">13기 멤버</a>
     <a href="#resources">활동 자료</a>
-    <a class="lab" href="lab/">실습 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a class="lab" href="lab/" target="_blank" rel="noopener">실습 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <button class="gear" id="gear" type="button" aria-label="로그인">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
@@ -185,7 +185,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   <div class="actions" id="actions">
     <a class="btn" href="#members">13기 멤버 보기 <span class="ar" aria-hidden="true">↓</span></a>
     <a class="btn" href="#resources">주요 활동</a>
-    <a class="btn primary" href="lab/">바이브 코딩 실습 <span aria-hidden="true">↗</span></a>
+    <a class="btn primary" href="lab/" target="_blank" rel="noopener">바이브 코딩 실습 <span aria-hidden="true">↗</span></a>
   </div>
   <div class="notice" aria-labelledby="noticeTitle">
     <div class="notice-h"><span id="noticeTitle">📢 공지사항</span><small>Notice</small></div>
@@ -209,7 +209,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   <h2 class="title">활동 자료</h2>
   <p class="sub">함께 쓰는 링크와 연수 자료입니다.</p>
   <div class="res" id="resGrid">
-    <a class="r featured" href="lab/"><span class="ri" aria-hidden="true">🧪</span><div><b>바이브 코딩 실습</b><span>구글 시트 → 앱스 스크립트 → GitHub, 단계별 실습과 기록부 앱</span></div></a>
+    <a class="r featured" href="lab/" target="_blank" rel="noopener"><span class="ri" aria-hidden="true">🧪</span><div><b>바이브 코딩 실습</b><span>구글 시트 → 앱스 스크립트 → GitHub, 단계별 실습과 기록부 앱</span></div></a>
   </div>
 </section>
 
@@ -257,6 +257,11 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   try { pw = sessionStorage.getItem(PW_KEY) || ''; } catch (e) {}
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+  /* fetch 자체가 실패하면(Failed to fetch) 대개 웹 앱이 JSON 대신 구글 로그인·오류 화면을 돌려준 경우입니다 */
+  const netMsg = err => /fetch|network|load failed/i.test(err.message)
+    ? '서버(앱스 스크립트 웹 앱)에 연결하지 못했습니다. 배포가 "새 버전"으로 반영되었는지, 액세스 권한이 "모든 사용자"인지 확인해 주세요.'
+    : err.message;
 
   async function call(method, body) {
     const res = method === 'GET'
@@ -318,7 +323,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     try { renderSite(await call('GET')); renderMembers(); }
     catch (e) {
       $('notices').innerHTML = '<li>공지를 불러오지 못했습니다.</li>';
-      $('memberGrid').innerHTML = '<div class="state">멤버 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+      $('memberGrid').innerHTML = '<div class="state">멤버 정보를 불러오지 못했습니다. ' + esc(netMsg(e)) + '</div>';
     }
     if (pw) login(pw, true);
   }
@@ -347,7 +352,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     const p = $('pw').value.trim(); if (!p) return;
     $('loginBtn').disabled = true;
     try { await login(p); $('loginDlg').close(); }
-    catch (err) { $('loginErr').textContent = err.message === 'Failed to fetch' ? '네트워크 오류입니다. 다시 시도해 주세요.' : err.message; }
+    catch (err) { $('loginErr').textContent = netMsg(err); }
     finally { $('loginBtn').disabled = false; }
   });
 
@@ -374,7 +379,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
       const i = full.findIndex(x => x.id === editId); if (i >= 0) full[i] = d.member;
       const j = members.findIndex(x => x.id === editId); if (j >= 0) Object.assign(members[j], { school: d.member.school, skill1: d.member.skill1, skill2: d.member.skill2, site: d.member.site, photo: d.member.photo });
       renderMembers(); $('editDlg').close(); toast('저장했습니다. 시트에도 반영되었습니다');
-    } catch (err) { $('editErr').textContent = err.message === 'Failed to fetch' ? '네트워크 오류입니다. 다시 시도해 주세요.' : err.message; }
+    } catch (err) { $('editErr').textContent = netMsg(err); }
     finally { $('editBtn').disabled = false; }
   });
 
