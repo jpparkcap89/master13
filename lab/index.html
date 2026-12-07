@@ -266,6 +266,20 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .brand b{font-weight:750}
 .home-link{margin-left:auto;color:var(--primary);text-decoration:none;font-size:15px;font-weight:650}.home-link:hover{text-decoration:underline}
+.sheet-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:28px;padding:20px 22px;border-radius:24px;background:linear-gradient(135deg,rgba(106,141,255,.16),rgba(56,189,248,.12));border:1px solid rgba(59,99,246,.25);box-shadow:var(--shadow-sm)}
+.sc-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--panel);font-size:26px}
+.sc-body{flex:1 1 300px;display:grid;gap:2px}
+.sc-body small{font-size:12.5px;font-weight:800;color:var(--primary);letter-spacing:.01em}
+.sc-body b{font-size:18px;letter-spacing:-.02em}
+.sc-body span{font-size:14px;color:var(--muted)}
+.sc-body .sc-name{color:var(--ink);font-weight:600}
+.sc-body .sc-name:empty{display:none}
+.sc-act{display:flex;gap:8px;flex-wrap:wrap}
+.sc-act a{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 18px;border-radius:14px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.sc-go{background:linear-gradient(135deg,#6a8dff,#3b63f6);color:#fff;box-shadow:0 10px 24px -8px rgba(59,99,246,.6)}
+.sc-go:hover{filter:brightness(1.06)}
+.sc-view{background:var(--panel);color:var(--ink);border:1px solid var(--panel-line)}
+.sc-act a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .go-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px;margin-top:30px}
 .go-card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--panel-line);border-radius:24px;padding:20px 20px 22px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .35s var(--ux-spring),box-shadow .3s}
 .go-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
@@ -444,6 +458,19 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="hello" id="hello" hidden></span>
     <h1>말로 설명하면 도구가 됩니다<br><span class="grad">시트 → 스크립트 → GitHub</span></h1>
     <p class="lead-p">강의를 들으며 이 페이지를 옆에 열어 두세요. 위 메뉴에서 <strong>단계별 할 일</strong>, <strong>기록부 앱</strong>, <strong>프롬프트</strong>, <strong>체크리스트</strong>, <strong>완성 코드</strong>를 골라 볼 수 있습니다.</p>
+    <div class="sheet-card">
+      <span class="sc-ic" aria-hidden="true">📋</span>
+      <div class="sc-body">
+        <small>오늘의 실습 시트 · 먼저 내 드라이브에 복제하세요</small>
+        <b>2022 개정 초등학교 성취기준·성취수준 정리</b>
+        <span>1~2 · 3~4 · 5~6학년군 탭과 전체 데이터 탭 · 성취기준 611개, A·B·C 성취수준 1,833개</span>
+        <span class="sc-name" id="copyName"></span>
+      </div>
+      <div class="sc-act">
+        <a class="sc-go" href="https://docs.google.com/spreadsheets/d/1wIuTsRn3GGFpjgZQx8Uoe6W9pESw_yE_S9SxWA1_5vQ/copy" target="_blank" rel="noopener">사본 만들기 <span aria-hidden="true">↗</span></a>
+        <a class="sc-view" href="https://docs.google.com/spreadsheets/d/1wIuTsRn3GGFpjgZQx8Uoe6W9pESw_yE_S9SxWA1_5vQ/edit?usp=sharing" target="_blank" rel="noopener">원본 미리 보기</a>
+      </div>
+    </div>
     <div class="go-grid"><button type="button" class="go-card" data-go="steps"><span class="go-e" aria-hidden="true">🧭</span><b>세 단계 한눈에</b><span>시트 → 스크립트 → GitHub, 단계마다 <strong>할 일과 시간</strong>을 봅니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="records"><span class="go-e" aria-hidden="true">📒</span><b>기록부 앱</b><span>웹에서 쓴 기록이 <strong>구글 시트에 바로 저장</strong>됩니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="prompts"><span class="go-e" aria-hidden="true">💬</span><b>프롬프트</b><span>AI에 <strong>그대로 붙여 넣는</strong> 질문 8개.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="check"><span class="go-e" aria-hidden="true">✅</span><b>체크리스트 · FAQ</b><span>실습 진행을 체크하고 <strong>막히는 곳</strong>을 확인합니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="code"><span class="go-e" aria-hidden="true">🧩</span><b>코드 · 자료</b><span><strong>Code.gs · Api.gs</strong> 전체 코드와 저장소 자료.</span><i aria-hidden="true">→</i></button></div>
   </div>
 </section>
@@ -1538,6 +1565,7 @@ function ggSaveSite_(b) {
     $('whoBtn').setAttribute('aria-label', name ? name + ' 선생님 · 이름 바꾸기' : '이름 입력');
     $('whoBtn').title = '이름 바꾸기';
     $('hello').hidden = !name;
+    const cn = $('copyName'); if (cn) cn.textContent = name ? '📝 사본 이름 예: 성취기준 실습_' + name : '';
     $('hello').innerHTML = '';
     if (name) { $('hello').append(name + ' 선생님, 반갑습니다 👋'); const b = document.createElement('button'); b.type = 'button'; b.textContent = '이름 바꾸기'; b.addEventListener('click', () => open(true)); $('hello').append(b); }
     const t = $('fTeacher'); if (t && name && (!t.value || t.dataset.auto === '1')) { t.value = name; t.dataset.auto = '1'; }
