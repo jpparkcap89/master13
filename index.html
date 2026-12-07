@@ -64,6 +64,21 @@ header.top{display:flex;align-items:flex-start;gap:20px;padding:28px 0 10px}
 .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gear.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 
+/* 연필(로그인하면 보이는 수정 버튼) */
+.pen{display:none;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--soft-line);background:var(--surface);color:var(--primary);cursor:pointer;box-shadow:0 6px 16px -8px rgba(79,70,229,.55);transition:transform .2s,background-color .2s,color .2s;vertical-align:middle}
+.pen svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pen:hover{background:var(--primary);color:#fff;transform:scale(1.06)}
+body.editing .pen{display:inline-grid}
+.pen.abs{position:absolute;top:-6px;right:-6px;z-index:2}
+.hero-text{position:relative}
+body.editing .hero-text,body.editing .card-info{outline:1.5px dashed var(--soft-line);outline-offset:10px;border-radius:14px}
+body.editing .card-info{outline-offset:6px;border-radius:20px}
+.card-info .pen.abs{top:20px;right:78px}
+.dlg textarea{min-height:120px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;resize:vertical}
+.dlg .hint{font-size:12.5px;font-weight:500;color:var(--muted)}
+.edit-badge{display:none;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--primary);font-size:12.5px;font-weight:700}
+body.editing .edit-badge{display:inline-flex}
+
 /* 히어로 */
 .hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:start;padding:40px 0 18px}
 h1{font-size:clamp(28px,3.6vw,38px);line-height:1.3;letter-spacing:-.03em;font-weight:800;margin:0 0 16px;text-wrap:balance}
@@ -137,7 +152,7 @@ h2.title{font-size:clamp(24px,2.6vw,28px);letter-spacing:-.03em;margin:4px 0 8px
 footer.site{margin-top:70px;padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13.5px}
 
 /* 대화 상자 */
-dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:0 30px 80px -20px rgba(15,23,42,.45)}
+dialog{border:0;border-radius:20px;padding:0;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--surface);color:var(--ink);box-shadow:0 30px 80px -20px rgba(15,23,42,.45)}
 dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 .dlg{padding:24px;display:grid;gap:12px}
 .dlg h3{margin:0;font-size:19px}
@@ -167,8 +182,8 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 <div class="wrap">
 <header class="top">
   <div class="id">
-    <div class="id-row"><span class="badge">GG 13</span><b id="appName">경기 초등 수석 13기</b></div>
-    <span class="tag">✨ 경기도 초등수석교사 13기 공식 공간</span>
+    <div class="id-row"><span class="badge">GG 13</span><b id="appName">경기 초등 수석 13기</b><button class="pen" type="button" data-sec="header" aria-label="사이트 이름·한 줄 소개 수정" title="사이트 이름·한 줄 소개 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></div>
+    <span class="tag" data-k="tagline">✨ 경기도 초등수석교사 13기 공식 공간</span>
   </div>
   <div class="bar">
   <nav class="nv" aria-label="주 메뉴">
@@ -189,16 +204,18 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 <div class="panels">
 <section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about">
   <div class="hero">
-    <div>
-      <h1>수업의 감동을 더하는 미래교육,<br><em>함께 연구하고 실천합니다.</em></h1>
-      <p>경기도 내 초등학교 수석교사 13기 선생님들의 전문성 나눔과 수업 연구, 그리고 현장 중심의 디지털·AI 교육 혁신 사례를 담아내는 공간입니다.<br>함께 소통하며 성장하는 뜻깊은 여정에 동참해 주세요.</p>
+    <div class="hero-text">
+      <button class="pen abs" type="button" data-sec="hero" aria-label="첫 화면 문구 수정" title="첫 화면 문구 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+      <h1><span data-k="heroTitle">수업의 감동을 더하는 미래교육,</span><br><em data-k="heroEm">함께 연구하고 실천합니다.</em></h1>
+      <p data-k="heroDesc">경기도 내 초등학교 수석교사 13기 선생님들의 전문성 나눔과 수업 연구, 그리고 현장 중심의 디지털·AI 교육 혁신 사례를 담아내는 공간입니다.<br>함께 소통하며 성장하는 뜻깊은 여정에 동참해 주세요.</p>
     </div>
     <aside class="card-info">
       <span class="ic" aria-hidden="true">📖</span>
-      <small>경기도 초등 수석교사 13기</small>
-      <h2>수업 연구와 동반 성장</h2>
-      <p>함께 나누고 실천하는 경기도 초등수석교사 13기의 깊이 있는 전문성과 따뜻한 동행의 기록 공간입니다.</p>
-      <footer><span>Gyeonggi Cohort 13</span><b>#수업나눔 #미래교육</b></footer>
+      <button class="pen abs" type="button" data-sec="card" aria-label="소개 카드 수정" title="소개 카드 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+      <small data-k="cardSmall">경기도 초등 수석교사 13기</small>
+      <h2 data-k="cardTitle">수업 연구와 동반 성장</h2>
+      <p data-k="cardDesc">함께 나누고 실천하는 경기도 초등수석교사 13기의 깊이 있는 전문성과 따뜻한 동행의 기록 공간입니다.</p>
+      <footer><span data-k="cardFoot">Gyeonggi Cohort 13</span><b data-k="cardTags">#수업나눔 #미래교육</b></footer>
     </aside>
   </div>
   <div class="actions" id="actions">
@@ -207,7 +224,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     <a class="btn primary" href="lab/" target="_blank" rel="noopener">바이브 코딩 실습 <span aria-hidden="true">↗</span></a>
   </div>
   <div class="notice" aria-labelledby="noticeTitle">
-    <div class="notice-h"><span id="noticeTitle">📢 공지사항</span><small>Notice</small></div>
+    <div class="notice-h"><span id="noticeTitle">📢 공지사항</span><small>Notice</small><i style="flex:1"></i><button class="pen" type="button" data-sec="notices" aria-label="공지사항 수정" title="공지사항 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></div>
     <ol id="notices"><li>공지를 불러오는 중입니다…</li></ol>
   </div>
 </section>
@@ -225,8 +242,8 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 
 <section class="panel sec" id="p-resources" role="tabpanel" aria-labelledby="t-resources" hidden>
   <p class="eyebrow">RESOURCES</p>
-  <h2 class="title">활동 자료</h2>
-  <p class="sub">함께 쓰는 링크와 연수 자료입니다.</p>
+  <h2 class="title">활동 자료 <button class="pen" type="button" data-sec="links" aria-label="활동 자료 링크 수정" title="활동 자료 링크 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></h2>
+  <p class="sub">함께 쓰는 링크와 연수 자료입니다. <span class="edit-badge">✏️ 연필을 눌러 링크를 추가·수정할 수 있습니다</span></p>
   <div class="res" id="resGrid">
     <a class="r featured" href="lab/" target="_blank" rel="noopener"><span class="ri" aria-hidden="true">🧪</span><div><b>바이브 코딩 실습</b><span>구글 시트 → 앱스 스크립트 → GitHub, 단계별 실습과 기록부 앱</span></div></a>
   </div>
@@ -239,7 +256,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 <dialog id="loginDlg" aria-labelledby="loginTitle">
   <form class="dlg" id="loginForm" method="dialog">
     <h3 id="loginTitle">🔐 13기 로그인</h3>
-    <p>13기 비밀번호를 입력하면 연락처를 보고 본인 정보를 고칠 수 있습니다. 이 탭을 닫으면 로그아웃됩니다.</p>
+    <p>13기 비밀번호를 입력하면 연락처를 보고, 연필 버튼으로 첫 화면 내용과 멤버 정보를 고칠 수 있습니다. 이 탭을 닫으면 로그아웃됩니다.</p>
     <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
     <p class="err" id="loginErr" role="alert"></p>
     <div class="row"><button class="btn" type="button" id="loginCancel">취소</button><button class="btn primary" type="submit" id="loginBtn">로그인</button></div>
@@ -264,6 +281,15 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   </form>
 </dialog>
 
+<dialog id="siteDlg" aria-labelledby="siteTitle">
+  <form class="dlg" id="siteForm" method="dialog">
+    <h3 id="siteTitle">내용 수정</h3>
+    <div id="siteFields" style="display:grid;gap:10px"></div>
+    <p class="err" id="siteErr" role="alert"></p>
+    <div class="row"><button class="btn" type="button" id="siteCancel">취소</button><button class="btn primary" type="submit" id="siteBtn">저장</button></div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -273,7 +299,10 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl = u => { u = String(u || '').trim(); if (/^www\./i.test(u)) u = 'https://' + u; return /^https?:\/\//i.test(u) ? u : ''; };
-  let members = [], full = null, role = '', pw = '';
+  let members = [], full = null, role = '', pw = '', site = null;
+  // 첫 화면 문구의 기본값(시트 Page 탭이 비어 있으면 이 글이 보입니다)
+  const deflt = {};
+  document.querySelectorAll('[data-k]').forEach(el => { const t = document.createElement('textarea'); t.innerHTML = el.innerHTML.replace(/<br\s*\/?>\s*/gi, '\n'); deflt[el.dataset.k] = t.value.trim(); });
   try { pw = sessionStorage.getItem(PW_KEY) || ''; } catch (e) {}
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600); }
@@ -301,6 +330,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     $('memberSub').textContent = '경기도 초등수석교사 13기 선생님 ' + src.length + '분을 소개합니다.';
     $('lockBar').hidden = !!full;
     $('gear').classList.toggle('on', !!full);
+    document.body.classList.toggle('editing', !!full);
     $('gear').setAttribute('aria-label', full ? '로그아웃' : '로그인');
     if (!list.length) { $('memberGrid').innerHTML = '<div class="state">' + (src.length ? '검색 결과가 없습니다.' : '등록된 멤버가 없습니다.') + '</div>'; return; }
     $('memberGrid').innerHTML = list.map(m => {
@@ -323,6 +353,12 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   }
 
   function renderSite(d) {
+    site = d;
+    const page = d.page || {};
+    document.querySelectorAll('[data-k]').forEach(el => {
+      const v = page[el.dataset.k] || deflt[el.dataset.k];
+      if (el.dataset.k === 'heroDesc') el.innerHTML = esc(v).replace(/\n/g, '<br>'); else el.textContent = v;
+    });
     $('appName').textContent = d.appName; $('footName').textContent = d.appName;
     document.title = d.appName;
     $('notices').innerHTML = d.notices.length ? d.notices.map(n => '<li>' + esc(n) + '</li>').join('') : '<li>등록된 공지가 없습니다.</li>';
@@ -469,6 +505,52 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   })();
 
   $('q').addEventListener('input', renderMembers);
+
+  /* ── 첫 화면 내용 수정 (연필) ── */
+  const SECS = {
+    header: { title: '사이트 이름 · 한 줄 소개', fields: [['appName', '사이트 이름', 40], ['tagline', '한 줄 소개', 60]] },
+    hero: { title: '첫 화면 문구', fields: [['heroTitle', '제목 첫 줄', 60], ['heroEm', '제목 둘째 줄 (파란 글씨)', 60], ['heroDesc', '설명', 600, 'area']] },
+    card: { title: '소개 카드', fields: [['cardSmall', '윗줄', 40], ['cardTitle', '제목', 40], ['cardDesc', '설명', 300, 'area'], ['cardFoot', '아랫줄 왼쪽', 40], ['cardTags', '아랫줄 오른쪽 (해시태그)', 60]] },
+    notices: { title: '공지사항', fields: [['notices', '공지', 3000, 'area', '한 줄에 공지 하나씩 씁니다. 빈 줄은 무시합니다.']] },
+    links: { title: '활동 자료 링크', fields: [['links', '링크', 6000, 'area', '한 줄에 하나씩 "이름 | 주소" 형식으로 씁니다. 예) Zoom 예약 | https://…']] }
+  };
+  let curSec = null;
+  function curValue(k) {
+    if (k === 'appName') return $('appName').textContent;
+    if (k === 'notices') return (site ? site.notices : []).join('\n');
+    if (k === 'links') return (site ? site.links : []).map(l => l.name + ' | ' + l.url).join('\n');
+    return ((site && site.page) || {})[k] || deflt[k] || '';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pen'); if (!b || !full) return;
+    curSec = b.dataset.sec;
+    const sec = SECS[curSec];
+    $('siteTitle').textContent = '✏️ ' + sec.title + ' 수정';
+    $('siteFields').innerHTML = sec.fields.map(([k, label, max, type, hint]) =>
+      '<label>' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') +
+      (type === 'area' ? '<textarea name="' + k + '" maxlength="' + max + '" rows="' + (k === 'heroDesc' || k === 'cardDesc' ? 4 : 6) + '"></textarea>' : '<input name="' + k + '" maxlength="' + max + '">') + '</label>').join('');
+    sec.fields.forEach(([k]) => { $('siteForm').elements[k].value = curValue(k); });
+    $('siteErr').textContent = '';
+    $('siteDlg').showModal();
+  });
+  $('siteCancel').addEventListener('click', () => $('siteDlg').close());
+  $('siteForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = $('siteForm'), body = { action: 'ggSaveSite', password: pw };
+    SECS[curSec].fields.forEach(([k]) => {
+      const v = f.elements[k].value;
+      if (k === 'appName') body.appName = v.trim();
+      else if (k === 'notices') body.notices = v.split('\n').map(x => x.trim()).filter(Boolean);
+      else if (k === 'links') body.links = v.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf('|'); return i < 0 ? { name: '', url: x } : { name: x.slice(0, i).trim(), url: x.slice(i + 1).trim() }; });
+      else (body.page = body.page || {})[k] = v.trim();
+    });
+    if (body.links) { const bad = body.links.find(l => !l.name || !/^https?:\/\//i.test(l.url)); if (bad) { $('siteErr').textContent = '"이름 | https://주소" 형식을 확인해 주세요: ' + (bad.name || bad.url); return; } }
+    $('siteBtn').disabled = true;
+    try { renderSite(await call('POST', body)); renderMembers(); $('siteDlg').close(); toast('저장했습니다. 시트에도 반영되었습니다'); }
+    catch (err) { $('siteErr').textContent = netMsg(err); }
+    finally { $('siteBtn').disabled = false; }
+  });
+
   load();
 }
 </script>

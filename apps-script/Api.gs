@@ -15,6 +15,7 @@
  *   GET  ?action=site                           → 13기 사이트: 앱 이름, 공지, 링크, 멤버(공개 항목만)
  *   POST {action:'ggLogin', password}            → 멤버 전체(연락처 포함), 역할(user/admin)
  *   POST {action:'ggUpdate', password, id, data} → 멤버 한 명의 정보 수정
+ *   POST {action:'ggSaveSite', password, appName?, page?, notices?, links?} → 첫 화면 내용 수정(연필 버튼)
  *   POST 본문은 Content-Type: text/plain 의 JSON 문자열로 보냅니다(브라우저 CORS 사전 요청을 피하기 위해).
  *
  * 개인정보: 이메일(F열)은 저장만 하고 API 응답에는 절대 포함하지 않습니다.
@@ -70,6 +71,7 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.action === 'ggLogin') return json_(Object.assign({ ok: true }, ggLogin_(body)));
     if (body.action === 'ggUpdate') { lock.waitLock(10000); return json_({ ok: true, member: ggUpdate_(body) }); }
+    if (body.action === 'ggSaveSite') { lock.waitLock(10000); return json_(Object.assign({ ok: true }, ggSaveSite_(body))); }
     checkCode_(body.code);
     lock.waitLock(10000); // 동시에 여러 명이 저장해도 행이 섞이지 않게 합니다
     if (body.action === 'add') return json_({ ok: true, row: addRow_(body) });
@@ -160,6 +162,7 @@ function json_(obj) {
 /* ───────────────────────── 경기 초등 수석 13기 사이트 (master.cap89.com) ─────────────────────────
  * 탭: Members(name, school, skill1, skill2, mail, site, phonePrivate, phoneWork, photo)
  *     Links(linkName, url) · Settings(adminPassword, userPassword, appName, contacts) · notices(notice)
+ *     Page(key, value) — 첫 화면 문구. 처음 저장할 때 자동으로 만들어집니다.
  * 공개 응답에는 이름·학교·전문 분야·사이트·사진만 보냅니다. 메일·전화는 비밀번호 로그인 뒤에만 보냅니다.
  */
 const GG_PUBLIC = ['name', 'school', 'skill1', 'skill2', 'site', 'photo'];
@@ -195,6 +198,7 @@ function ggSite_() {
   return {
     appName: st.appName || '경기 초등 수석 13기',
     contacts: st.contacts || '',
+    page: ggPage_(),
     notices: ggTable_('notices').rows.map(r => r.notice).filter(Boolean),
     links: ggTable_('Links').rows.filter(r => r.linkName && /^https?:\/\//.test(r.url)).map(r => ({ name: r.linkName, url: r.url })),
     members: ggTable_('Members').rows.filter(m => m.name).map(m => ggPick_(m, GG_PUBLIC))
@@ -237,4 +241,61 @@ function ggUpdate_(b) {
   const m = { id: id };
   t.head.forEach((h, k) => { m[h] = row[k]; });
   return ggPick_(m, ['name'].concat(GG_EDITABLE));
+}
+
+/* ── 첫 화면 문구 편집 (로그인한 13기 선생님) ── */
+const GG_PAGE_KEYS = {           // 키: 최대 글자 수
+  tagline: 60, heroTitle: 60, heroEm: 60, heroDesc: 600,
+  cardSmall: 40, cardTitle: 40, cardDesc: 300, cardFoot: 40, cardTags: 60
+};
+
+function ggPage_() {
+  const o = {};
+  ggTable_('Page').rows.forEach(r => { if (r.key in GG_PAGE_KEYS) o[r.key] = r.value || ''; });
+  return o;
+}
+
+/** 표의 데이터 행(2행부터)을 rows로 통째로 바꿉니다. 머리글에 없는 열은 비워 둡니다. */
+function ggReplaceRows_(name, head, rows) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); }
+  if (sh.getLastRow() < 1) sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  const cur = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getDisplayValues()[0].map(h => String(h).trim());
+  head.forEach(h => { if (cur.indexOf(h) < 0) { cur.push(h); sh.getRange(1, cur.length).setValue(h).setFontWeight('bold'); } });
+  const width = cur.length;
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, width).clearContent();
+  if (!rows.length) return;
+  const values = rows.map(r => cur.map(h => (h in r ? r[h] : '')));
+  sh.getRange(2, 1, values.length, width).setNumberFormat('@').setValues(values);
+}
+
+function ggSaveSite_(b) {
+  ggRole_(b.password);
+  if (b.appName != null) {
+    const name = clean_(b.appName, 40);
+    if (!name) throw new Error('사이트 이름을 입력해 주세요.');
+    const t = ggTable_('Settings');
+    const col = t.head.indexOf('appName');
+    if (!t.sh || col < 0) throw new Error("Settings 탭에 appName 열이 없습니다.");
+    t.sh.getRange(2, col + 1).setNumberFormat('@').setValue(name);
+  }
+  if (b.page && typeof b.page === 'object') {
+    const page = ggPage_();
+    Object.keys(GG_PAGE_KEYS).forEach(k => { if (k in b.page) page[k] = clean_(b.page[k], GG_PAGE_KEYS[k]); });
+    ggReplaceRows_('Page', ['key', 'value'], Object.keys(page).map(k => ({ key: k, value: page[k] })));
+  }
+  if (Array.isArray(b.notices)) {
+    const list = b.notices.map(n => clean_(n, 300)).filter(Boolean).slice(0, 30);
+    ggReplaceRows_('notices', ['notice'], list.map(n => ({ notice: n })));
+  }
+  if (Array.isArray(b.links)) {
+    const list = b.links.slice(0, 30).map(l => ({ linkName: clean_(l && l.name, 60), url: clean_(l && l.url, 500) })).filter(l => l.linkName || l.url);
+    list.forEach(l => {
+      if (!l.linkName) throw new Error('링크 이름을 입력해 주세요: ' + l.url);
+      if (!/^https?:\/\//i.test(l.url)) throw new Error('링크 주소는 http:// 또는 https:// 로 시작해야 합니다: ' + l.linkName);
+    });
+    ggReplaceRows_('Links', ['linkName', 'url'], list);
+  }
+  return ggSite_();
 }
