@@ -1852,7 +1852,16 @@ function labAdd_(b) {
     return d;
   }
   const errText = e => (e.message === 'NOT_JSON' || /fetch|network|load failed/i.test(e.message))
-    ? '웹 앱에 연결하지 못했습니다. 강사에게 알려 주세요. (Api.gs를 새 버전으로 배포해야 합니다)' : e.message;
+    ? '웹 앱에 연결하지 못했습니다. (Api.gs를 새 버전으로 배포했는지, 액세스가 \'모든 사용자\'인지 확인)'
+    : /알 수 없는 요청/.test(e.message) ? '웹 앱이 아직 예전 코드입니다. 최신 Api.gs를 붙여 넣고 \'새 버전\'으로 배포해 주세요.'
+    : /permission|권한/i.test(e.message) ? '웹 앱이 실습 시트에 접근할 권한이 없습니다. 편집기에서 아무 함수나 한 번 실행해 권한을 승인한 뒤 새 버전으로 배포해 주세요. (' + e.message + ')'
+    : e.message;
+  let loadErr = '';
+  function showLoadErr() {
+    $('dRows').innerHTML = '<li class="state"><b>시트에서 불러오지 못했습니다</b>' + esc(loadErr) + '<br><button type="button" class="btn ghost" id="dRetry" style="margin-top:12px">다시 시도</button></li>';
+    $('dCount').textContent = '';
+    $('dRetry').addEventListener('click', () => { loadLab(); loadStd(); });
+  }
   const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t == null ? v : t) + '</option>';
 
   function fillNo() {
@@ -1873,7 +1882,7 @@ function labAdd_(b) {
       const subs = [...new Set(stds.map(x => x.subject))];
       $('dSubject').innerHTML = subs.map(x => opt(x)).join('');
       fillCode();
-    } catch (e) { $('dSubject').innerHTML = opt('', '불러오지 못함'); toast(errText(e), true); }
+    } catch (e) { delete stdCache[g]; $('dSubject').innerHTML = opt('', '불러오지 못함'); toast(errText(e), true); if (!loadErr) { loadErr = errText(e); showLoadErr(); } }
   }
   function fillCode() {
     const list = stds.filter(x => x.subject === $('dSubject').value);
@@ -1888,6 +1897,7 @@ function labAdd_(b) {
     document.querySelectorAll('#dLv button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   }
   function renderRecs(newAt) {
+    if (loadErr) return showLoadErr();
     const ban = $('fBan').value, q = $('fQ').value.trim().toLowerCase(), me = window.vibeUser || '';
     const list = recs.filter(r => (!ban || r.ban === ban) && (!mine || r.recorder === me) &&
       (!q || [r.name, r.subject, r.recorder, r.code, r.text].join(' ').toLowerCase().includes(q)));
@@ -1901,7 +1911,8 @@ function labAdd_(b) {
   async function loadLab(quiet) {
     try {
       const d = await apiGet('action=lab');
-      roster = d.roster; recs = d.records;
+      roster = d.roster || []; recs = d.records || []; loadErr = '';
+      if (!roster.length) throw new Error("'학생명부' 탭에서 학생을 찾지 못했습니다.");
       if (!$('dBan').options.length) {
         const bans = [...new Set(roster.map(x => x.ban))];
         $('dBan').innerHTML = bans.map(x => opt(x, x + '반')).join('');
@@ -1911,7 +1922,8 @@ function labAdd_(b) {
       renderRecs();
       if (!quiet) toast('시트에서 학생 ' + roster.length + '명, 기록 ' + recs.length + '건을 불러왔습니다');
     } catch (e) {
-      $('dRows').innerHTML = '<li class="state"><b>기록을 불러오지 못했습니다</b>' + esc(errText(e)) + '</li>';
+      loadErr = errText(e); showLoadErr();
+      if (!$('dBan').options.length) $('dBan').innerHTML = opt('', '–');
     }
   }
   function showRecorder() { $('dRecorder').textContent = window.vibeUser || '이름을 입력해 주세요'; }
