@@ -91,7 +91,8 @@ pre.code{margin:0;max-height:460px;overflow:auto;background:var(--code-bg);color
 .files li{background:rgba(255,255,255,.78);border:1px solid var(--hairline);border-radius:16px;padding:12px 14px;font-size:15px}
 :root[data-theme="dark"] .files li{background:var(--panel)}
 .files code{font-weight:700;color:var(--primary)}
-.files a{text-decoration:none}.files a:hover code{text-decoration:underline}
+.files a{text-decoration:none}
+.dbbtn{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:999px;background:var(--primary);color:#fff;font-weight:650;text-decoration:none;box-shadow:var(--shadow-sm)}.dbbtn:hover{background:var(--primary-hover)}.files a:hover code{text-decoration:underline}
 .sec-lead a{color:var(--primary);font-weight:650}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
 .blob{position:fixed;border-radius:50%;filter:blur(40px);opacity:.5;z-index:-1;pointer-events:none;animation:float 8s ease-in-out infinite}
@@ -238,7 +239,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
 <div class="wrap">
 <header class="top">
   <span class="mark" aria-hidden="true">JP</span><b>13기 수석교사 연수</b>
-  <nav aria-label="바로가기"><a href="#steps">단계</a><a href="#prompts">프롬프트</a><a href="#check">체크리스트</a><a href="#code">코드</a></nav>
+  <nav aria-label="바로가기"><a href="app/">📒 기록부 앱</a><a href="#steps">단계</a><a href="#prompts">프롬프트</a><a href="#check">체크리스트</a><a href="#code">코드</a></nav>
 </header>
 
 <section class="hero">
@@ -262,6 +263,13 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
       <div class="u039-panel" role="tabpanel"></div>
     </div>
   </div>
+</section>
+
+<section class="band" id="db">
+  <p class="sec-eye">LIVE DEMO</p>
+  <h2>📒 시트를 DB로 쓰는 기록부 앱</h2>
+  <p class="sec-lead">웹 페이지에서 등록한 기록이 <strong>앱스 스크립트 웹 앱</strong>을 거쳐 <strong>구글 시트</strong>에 바로 저장됩니다. 2단계에서 배운 스크립트가 웹의 API가 되는 모습을 확인해 보세요.</p>
+  <a class="dbbtn" href="app/">기록부 앱 열기 →</a>
 </section>
 
 <section class="band" id="prompts">
@@ -431,6 +439,7 @@ function createReport() {
   <ul class="files">
     <li><a href="sheets/수업나눔기록부_샘플.csv" download><code>sheets/수업나눔기록부_샘플.csv</code></a> — 구글 시트로 가져와 쓰는 가상 데이터 템플릿 (누르면 내려받기)</li>
     <li><a href="https://github.com/jpparkcap89/master13/tree/main/apps-script"><code>apps-script/Code.gs</code> · <code>appsscript.json</code></a> — 위 완성 코드 (clasp로 그대로 올릴 수 있음)</li>
+    <li><a href="https://github.com/jpparkcap89/master13/blob/main/apps-script/Api.gs"><code>apps-script/Api.gs</code></a> — 시트를 DB로 쓰는 웹 앱 API (기록부 앱이 호출)</li>
     <li><a href="https://github.com/jpparkcap89/master13/blob/main/docs/prompts.md"><code>docs/prompts.md</code></a> — 프롬프트 모음 원문</li>
     <li><a href="https://github.com/jpparkcap89/master13/blob/main/docs/github-clasp.md"><code>docs/github-clasp.md</code></a> — 3단계 GitHub·clasp 연결 안내</li>
   </ul>
