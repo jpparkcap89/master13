@@ -1,0 +1,7 @@
+날짜,교사,교과,유형,보고서,이메일,안내발송일
+2027-03-14,교사A,국어,수업 공개,제출,teacher-a@example.com,
+2027-03-21,교사B,수학,컨설팅,미제출,teacher-b@example.com,
+2027-04-02,교사C,과학,수업 공개,제출,teacher-c@example.com,
+2027-04-09,교사D,영어,협의회,미제출,teacher-d@example.com,
+2027-04-16,교사E,사회,수업 공개,미제출,teacher-e@example.com,
+2027-04-23,교사F,음악,컨설팅,제출,teacher-f@example.com,
