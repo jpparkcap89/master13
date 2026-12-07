@@ -4,7 +4,7 @@
 
 ## 강의 자료
 - **슬라이드 (20장, 발표자 노트 포함)**: https://claude.ai/artifact/YJfXH1CnwM5Aygo664RQL9
-- **실습 가이드 웹페이지**: https://claude.ai/artifact/BSvErnr9RpgBmL6jeWwsPz (원본: `docs/practice-guide.html`)
+- **실습 가이드 웹페이지**: https://claude.ai/artifact/BSvErnr9RpgBmL6jeWwsPz · 웹사이트: https://master.cap89.com (원본: `index.html`)
 
 ## 구성
 | 경로 | 내용 |
@@ -15,7 +15,7 @@
 | `apps-script/.clasp.json.example` | clasp 연결용 설정 예시 |
 | `docs/prompts.md` | 단계별 프롬프트 모음 |
 | `docs/github-clasp.md` | STEP 3: clasp로 GitHub 연결하기 |
-| `docs/practice-guide.html` | 실습 가이드 페이지 (단독 HTML) |
+| `index.html` | 실습 가이드 페이지 — https://master.cap89.com 에 게시 |
 
 ## 강의 흐름 (약 2시간)
 1. **바이브 코딩 소개** (10분)
