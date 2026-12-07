@@ -14,7 +14,7 @@
    IDEA   기존 13기 사이트(앱스 스크립트)의 모습을 그대로: 인디고 배지, 두 줄 히어로, 공지 상자, 멤버 카드
    PICTURE 첫 화면의 히어로와 소개 카드, 바로 아래 공지
    COLOUR/TYPE 인디고 #4f46e5 한 가지 강조, 흰 바탕과 옅은 회청색, Pretendard
-   LAYOUT 헤더(배지·이름 / 소개·13기 멤버·활동 자료·실습·⚙) → 히어로+카드 → 버튼 → 공지 → 멤버 → 활동 자료 */
+   LAYOUT 헤더(배지·이름 / 탭: 소개·13기 멤버·활동 자료 + 실습↗ · ⚙) → 탭마다 한 화면(소개=히어로·공지, 멤버, 활동 자료) */
 :root{
   color-scheme:light;
   --bg:#f8fafc;--surface:#ffffff;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e5e7eb;--line-2:#d1d5db;
@@ -29,7 +29,7 @@
 }}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0b1020;--surface:#141a2e;--ink:#eef2ff;--ink-2:#cbd5e1;--muted:#94a3b8;--line:#263049;--line-2:#334063;--primary:#818cf8;--primary-2:#a5b4fc;--soft:rgba(129,140,248,.14);--soft-line:rgba(129,140,248,.35);--shadow:0 18px 40px -18px rgba(0,0,0,.6);--shadow-sm:0 4px 14px -6px rgba(0,0,0,.5)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
@@ -42,13 +42,25 @@ header.top{display:flex;align-items:flex-start;gap:20px;padding:28px 0 10px}
 .badge{display:inline-grid;place-items:center;height:34px;padding:0 12px;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;box-shadow:0 8px 18px -8px rgba(79,70,229,.7)}
 .id b{font-size:18px;font-weight:750;letter-spacing:-.02em}
 .tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:650;color:var(--primary)}
-nav.menu{margin-left:auto;display:flex;align-items:center;gap:6px;padding-top:6px}
-nav.menu a{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink-2);transition:background-color .2s,color .2s}
-nav.menu a:hover{background:var(--soft);color:var(--primary)}
-nav.menu a.lab{color:#fff;background:var(--primary);box-shadow:0 8px 18px -10px rgba(79,70,229,.9)}
-nav.menu a.lab:hover{background:var(--primary-2);color:#fff}
-nav.menu a.lab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.gear{width:44px;height:44px;margin-left:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--primary);cursor:pointer;box-shadow:var(--shadow-sm)}
+/* 탭 메뉴: 흰 알약 막대 + 움직이는 인디고 알약 (실습 페이지와 같은 방식) */
+.bar{margin-left:auto;display:flex;align-items:center;gap:10px;padding-top:2px}
+.nv{position:relative;max-width:100%;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 34px -10px rgba(30,41,99,.22);padding:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.nv{display:flex;align-items:center}
+.nv::-webkit-scrollbar{display:none}
+.nv-track{position:relative;flex:none;display:flex;align-items:center;gap:2px;width:max-content}
+.nv-pill{position:absolute;left:0;top:0;bottom:0;width:var(--w,90px);transform:translateX(var(--x,0px));border-radius:999px;background:linear-gradient(135deg,#818cf8 0%,#4f46e5 55%,#4338ca 100%);box-shadow:0 0 0 4px rgba(79,70,229,.16),0 10px 24px -6px rgba(79,70,229,.6),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .5s cubic-bezier(.34,1.4,.5,1),width .5s cubic-bezier(.34,1.4,.5,1)}
+.nv-pill.is-stretch{transition:transform .2s cubic-bezier(.4,0,.2,1),width .2s cubic-bezier(.4,0,.2,1)}
+.nv-tab,.nv-link{position:relative;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 18px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink-2);cursor:pointer;white-space:nowrap;text-decoration:none;transition:color .35s}
+.nv-tab svg,.nv-link svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv-tab[aria-selected="true"]{color:#fff}
+.nv-tab:not([aria-selected="true"]):hover,.nv-link:hover{color:var(--primary)}
+.nv-tab:focus-visible,.nv-link:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.nv-link{flex:none;margin-left:4px;color:var(--primary);background:var(--soft)}
+.nv-link .ext{width:13px;height:13px;stroke-width:2.2}
+.panels{display:grid;overflow-x:clip}
+.panel{grid-area:1/1;min-width:0;padding-top:8px}
+.panel[hidden]{display:none}
+.gear{width:56px;height:56px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--primary);cursor:pointer;box-shadow:var(--shadow-sm)}
 .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gear.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 
@@ -80,7 +92,7 @@ h1 em{font-style:normal;color:var(--primary)}
 .notice li::before{content:counter(n) ".";color:var(--primary);font-weight:800;min-width:16px}
 
 /* 섹션 공통 */
-section.sec{padding:64px 0 10px}
+section.sec{padding:40px 0 10px}
 .eyebrow{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--primary);margin:0}
 h2.title{font-size:clamp(24px,2.6vw,28px);letter-spacing:-.03em;margin:4px 0 8px}
 .sub{color:var(--muted);margin:0 0 24px}
@@ -141,13 +153,14 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
 @media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media (max-width:760px){
   header.top{flex-wrap:wrap;gap:12px}
-  nav.menu{margin-left:0;width:100%;overflow-x:auto;padding-top:0;scrollbar-width:none}
-  nav.menu::-webkit-scrollbar{display:none}
-  nav.menu a{flex:none;padding:0 12px}
-  .gear{margin-left:auto}
+  .bar{margin-left:0;width:100%}
+  .nv{flex:1}
+  .gear{width:50px;height:50px}
   .dlg .grid2{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skel{animation:none}.m,.r,.btn{transition:none}}
+@media (max-width:520px){.nv-tab,.nv-link{padding:0 13px;gap:6px;font-size:14.5px}.nv-tab:not([aria-selected="true"]) .lb{display:none}}
+@media (max-width:420px){.nv-link .lb,.nv-link .ext{display:none}.gear{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.nv-pill,.nv-pill.is-stretch{transition:none}.skel{animation:none}.m,.r,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -157,18 +170,24 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     <div class="id-row"><span class="badge">GG 13</span><b id="appName">경기 초등 수석 13기</b></div>
     <span class="tag">✨ 경기도 초등수석교사 13기 공식 공간</span>
   </div>
-  <nav class="menu" aria-label="주 메뉴">
-    <a href="#about">소개</a>
-    <a href="#members">13기 멤버</a>
-    <a href="#resources">활동 자료</a>
-    <a class="lab" href="lab/" target="_blank" rel="noopener">실습 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <div class="bar">
+  <nav class="nv" aria-label="주 메뉴">
+    <div class="nv-track" role="tablist" aria-label="주 메뉴">
+      <span class="nv-pill" aria-hidden="true"></span>
+      <button class="nv-tab" type="button" role="tab" id="t-about" aria-controls="p-about" aria-selected="false" aria-label="소개" data-tab="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span class="lb">소개</span></button>
+      <button class="nv-tab" type="button" role="tab" id="t-members" aria-controls="p-members" aria-selected="false" aria-label="13기 멤버" data-tab="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span class="lb">13기 멤버</span></button>
+      <button class="nv-tab" type="button" role="tab" id="t-resources" aria-controls="p-resources" aria-selected="false" aria-label="활동 자료" data-tab="resources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="lb">활동 자료</span></button>
+    </div>
+    <a class="nv-link" href="lab/" target="_blank" rel="noopener" aria-label="실습 (새 탭)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg><span class="lb">실습</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  </nav>
     <button class="gear" id="gear" type="button" aria-label="로그인">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
-  </nav>
+  </div>
 </header>
 
-<section id="about">
+<div class="panels">
+<section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about">
   <div class="hero">
     <div>
       <h1>수업의 감동을 더하는 미래교육,<br><em>함께 연구하고 실천합니다.</em></h1>
@@ -183,7 +202,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     </aside>
   </div>
   <div class="actions" id="actions">
-    <a class="btn" href="#members">13기 멤버 보기 <span class="ar" aria-hidden="true">↓</span></a>
+    <a class="btn" href="#members">13기 멤버 보기 <span class="ar" aria-hidden="true">→</span></a>
     <a class="btn" href="#resources">주요 활동</a>
     <a class="btn primary" href="lab/" target="_blank" rel="noopener">바이브 코딩 실습 <span aria-hidden="true">↗</span></a>
   </div>
@@ -193,7 +212,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   </div>
 </section>
 
-<section class="sec" id="members">
+<section class="panel sec" id="p-members" role="tabpanel" aria-labelledby="t-members" hidden>
   <p class="eyebrow">MEMBERS</p>
   <h2 class="title">13기 멤버 소개</h2>
   <div class="sub-row">
@@ -204,7 +223,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
   <div class="members" id="memberGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
 
-<section class="sec" id="resources">
+<section class="panel sec" id="p-resources" role="tabpanel" aria-labelledby="t-resources" hidden>
   <p class="eyebrow">RESOURCES</p>
   <h2 class="title">활동 자료</h2>
   <p class="sub">함께 쓰는 링크와 연수 자료입니다.</p>
@@ -212,6 +231,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     <a class="r featured" href="lab/" target="_blank" rel="noopener"><span class="ri" aria-hidden="true">🧪</span><div><b>바이브 코딩 실습</b><span>구글 시트 → 앱스 스크립트 → GitHub, 단계별 실습과 기록부 앱</span></div></a>
   </div>
 </section>
+</div>
 
 <footer class="site">© 2026 <span id="footName">경기 초등 수석 13기</span> · 함께 연구하고 실천합니다 <span id="contactLine"></span></footer>
 </div>
@@ -382,6 +402,71 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
     } catch (err) { $('editErr').textContent = netMsg(err); }
     finally { $('editBtn').disabled = false; }
   });
+
+  /* ── 탭 메뉴 + 패널 슬라이드 ── */
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('.nv-tab'));
+    const names = tabs.map(t => t.dataset.tab);
+    const pill = document.querySelector('.nv-pill'), nv = document.querySelector('.nv');
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = -1, stretchT = 0;
+    function place(t, animate) {
+      if (!animate) pill.style.transition = 'none';
+      pill.style.setProperty('--x', t.offsetLeft + 'px');
+      pill.style.setProperty('--w', t.offsetWidth + 'px');
+      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+    }
+    function movePill(from, to) {
+      clearTimeout(stretchT);
+      pill.classList.remove('is-stretch');
+      if (!from || rm) { place(to, !!from); return; }
+      // 가는 쪽으로 먼저 늘어났다가, 뒤따라 줄어들며 도착합니다
+      const a = from.offsetLeft, aw = from.offsetWidth, b = to.offsetLeft, bw = to.offsetWidth;
+      const left = Math.min(a, b), right = Math.max(a + aw, b + bw);
+      pill.classList.add('is-stretch');
+      pill.style.setProperty('--x', (b > a ? a : left) + 'px');
+      pill.style.setProperty('--w', (b > a ? right - a : a + aw - left) + 'px');
+      stretchT = setTimeout(() => { pill.classList.remove('is-stretch'); place(to, true); }, 200);
+    }
+    function select(i, opts) {
+      opts = opts || {};
+      if (i === cur) return;
+      const dir = cur < 0 ? 0 : (i > cur ? 1 : -1);
+      const prevTab = cur >= 0 ? tabs[cur] : null;
+      const oldP = cur >= 0 ? $('p-' + names[cur]) : null;
+      const newP = $('p-' + names[i]);
+      cur = i;
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      if (opts.focus) tabs[i].focus();
+      movePill(prevTab, tabs[i]);
+      newP.hidden = false;
+      if (oldP && oldP !== newP) {
+        if (rm || !dir || !newP.animate) oldP.hidden = true;
+        else {
+          oldP.style.pointerEvents = 'none';
+          oldP.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 56) + 'px)' }], { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' })
+            .onfinish = () => { oldP.hidden = true; oldP.style.pointerEvents = ''; oldP.getAnimations().forEach(a => a.cancel()); };
+          newP.animate([{ opacity: 0, transform: 'translateX(' + (dir * 72) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 60, fill: 'backwards' });
+        }
+      }
+      if (!opts.fromHash && location.hash !== '#' + names[i]) history.pushState(null, '', '#' + names[i]);
+      if (dir && window.scrollY > 0) window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, { focus: true }); }
+        else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); select(e.key === 'Home' ? 0 : tabs.length - 1, { focus: true }); }
+      });
+    });
+    function fromHash() { const i = names.indexOf(location.hash.slice(1)); select(i >= 0 ? i : 0, { fromHash: true }); }
+    window.addEventListener('hashchange', fromHash);
+    window.addEventListener('popstate', fromHash);
+    fromHash();
+    new ResizeObserver(() => { if (cur >= 0) place(tabs[cur], false); }).observe(nv);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur >= 0) place(tabs[cur], false); });
+  })();
 
   $('q').addEventListener('input', renderMembers);
   load();
