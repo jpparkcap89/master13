@@ -3,1334 +3,383 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>바이브 코딩 실습</title>
+<title>경기 초등 수석 13기</title>
+<script>
+  /* 예전 실습 페이지 주소(#steps, #records …)는 /lab/ 으로 보냅니다 */
+  (function () { var h = location.hash.slice(1); if (['home','steps','records','prompts','check','code'].indexOf(h) >= 0) location.replace('lab/#' + h); })();
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* VOICE  따뜻하고 친절한 연수 안내서, "~합니다" 존댓말
-   IDEA   강의실 책상 위에 펼쳐 둔 실습 워크북: 단계 탭, 복사해 쓰는 프롬프트 카드, 체크리스트
-   PICTURE 첫 화면의 단계 탭(Lucian #039)이 곧 그림, 세 단계를 직접 눌러 봅니다
-   COLOUR/TYPE cap89: 파스텔 블롭 배경, 프로스트 글래스 카드, 블루 #3b63f6, Pretendard
-   LAYOUT 히어로 → 단계 탭 → 프롬프트 → 체크리스트+FAQ 2열 → 코드 → 푸터, 600px 아래 1열 */
+/* VOICE  경기도 초등수석교사 13기의 공식 공간, 단정하고 따뜻하게
+   IDEA   기존 13기 사이트(앱스 스크립트)의 모습을 그대로: 인디고 배지, 두 줄 히어로, 공지 상자, 멤버 카드
+   PICTURE 첫 화면의 히어로와 소개 카드, 바로 아래 공지
+   COLOUR/TYPE 인디고 #4f46e5 한 가지 강조, 흰 바탕과 옅은 회청색, Pretendard
+   LAYOUT 헤더(배지·이름 / 소개·13기 멤버·활동 자료·실습·⚙) → 히어로+카드 → 버튼 → 공지 → 멤버 → 활동 자료 */
 :root{
   color-scheme:light;
-  --ink:#24324a;--muted:#5f6b80;--primary:#3b63f6;--primary-hover:#254ed8;--sky:#38bdf8;--accent:#ffcf70;
-  --panel:rgba(255,255,255,.72);--panel-line:rgba(255,255,255,.95);--hairline:rgba(36,50,74,.07);
-  --shadow:0 20px 60px rgba(67,89,146,.16);--shadow-sm:0 8px 24px rgba(50,68,110,.08);
-  --bg1:rgba(255,207,112,.45);--bg2:rgba(127,216,201,.45);--bg3:rgba(255,159,181,.28);
-  --page:linear-gradient(135deg,#f8fbff 0%,#fffdf7 45%,#f8fffc 100%);
-  --code-bg:#1d2840;--code-ink:#e8edf8;
-  --ok:#14806b;--ok-bg:#dcf5ef;--no:#b4233f;--no-bg:#fde4ea;--field:#ffffff;
+  --bg:#f8fafc;--surface:#ffffff;--ink:#111827;--ink-2:#374151;--muted:#6b7280;--line:#e5e7eb;--line-2:#d1d5db;
+  --primary:#4f46e5;--primary-2:#4338ca;--soft:#eef2ff;--soft-line:#c7d2fe;
+  --shadow:0 18px 40px -18px rgba(30,41,99,.22);--shadow-sm:0 4px 14px -6px rgba(30,41,99,.14);
   --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
-  /* Lucian 토큰 → cap89 팔레트 매핑 */
-  --ux-page:#f8fbff;--ux-surface:#ffffff;--ux-surface-2:#f4f7ff;--ux-surface-3:#e8eefc;
-  --ux-ink:#24324a;--ux-ink-2:#667085;--ux-ink-3:#8a94a8;
-  --ux-line:rgba(36,50,74,.07);--ux-line-2:rgba(36,50,74,.15);
-  --ux-accent:#3b63f6;--ux-accent-2:#38bdf8;--ux-accent-soft:rgba(59,99,246,.12);--ux-accent-ink:#ffffff;
-  --ux-mint:#2bb39a;--ux-warn:#f59e0b;--ux-danger:#e5486b;
-  --ux-glass:rgba(255,255,255,.72);--ux-glass-line:rgba(255,255,255,.95);
-  --ux-shadow:rgba(67,89,146,.16);--ux-shadow-strong:rgba(67,89,146,.32);
-  --ux-grad:linear-gradient(100deg,#3b63f6 0%,#38bdf8 52%,#f59e0b 100%);
-  --ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.34,1.45,.64,1);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark;--ink:#eef2ff;--muted:#a9b3c9;--primary:#7b9bff;--primary-hover:#9db4ff;
-  --panel:rgba(255,255,255,.07);--panel-line:rgba(255,255,255,.12);--hairline:rgba(255,255,255,.08);
-  --shadow:0 20px 60px rgba(0,0,0,.4);--shadow-sm:0 8px 24px rgba(0,0,0,.3);
-  --bg1:rgba(255,207,112,.14);--bg2:rgba(127,216,201,.14);--bg3:rgba(255,159,181,.09);
-  --page:linear-gradient(135deg,#0d1424 0%,#111a2e 50%,#0d1a1f 100%);--code-bg:#0a1020;
-  --ok:#6fe0c6;--ok-bg:rgba(111,224,198,.14);--no:#ff9fb2;--no-bg:rgba(255,138,160,.14);--field:#151e33;
-  --ux-page:#0d1424;--ux-surface:#151e33;--ux-surface-2:#1c2740;--ux-surface-3:#26324f;
-  --ux-ink:#eef2ff;--ux-ink-2:rgba(238,242,255,.7);--ux-ink-3:rgba(238,242,255,.45);
-  --ux-line:rgba(255,255,255,.08);--ux-line-2:rgba(255,255,255,.16);
-  --ux-accent:#7b9bff;--ux-accent-soft:rgba(123,155,255,.16);--ux-accent-ink:#0d1424;
-  --ux-mint:#6fe0c6;--ux-warn:#ffc069;--ux-danger:#ff8aa0;
-  --ux-shadow:rgba(0,0,0,.45);--ux-shadow-strong:rgba(0,0,0,.72);
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;--bg:#0b1020;--surface:#141a2e;--ink:#eef2ff;--ink-2:#cbd5e1;--muted:#94a3b8;--line:#263049;--line-2:#334063;
+  --primary:#818cf8;--primary-2:#a5b4fc;--soft:rgba(129,140,248,.14);--soft-line:rgba(129,140,248,.35);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.6);--shadow-sm:0 4px 14px -6px rgba(0,0,0,.5);
 }}
-:root[data-theme="dark"]{
-  color-scheme:dark;--ink:#eef2ff;--muted:#a9b3c9;--primary:#7b9bff;--primary-hover:#9db4ff;
-  --panel:rgba(255,255,255,.07);--panel-line:rgba(255,255,255,.12);--hairline:rgba(255,255,255,.08);
-  --shadow:0 20px 60px rgba(0,0,0,.4);--shadow-sm:0 8px 24px rgba(0,0,0,.3);
-  --bg1:rgba(255,207,112,.14);--bg2:rgba(127,216,201,.14);--bg3:rgba(255,159,181,.09);
-  --page:linear-gradient(135deg,#0d1424 0%,#111a2e 50%,#0d1a1f 100%);--code-bg:#0a1020;
-  --ok:#6fe0c6;--ok-bg:rgba(111,224,198,.14);--no:#ff9fb2;--no-bg:rgba(255,138,160,.14);--field:#151e33;
-  --ux-page:#0d1424;--ux-surface:#151e33;--ux-surface-2:#1c2740;--ux-surface-3:#26324f;
-  --ux-ink:#eef2ff;--ux-ink-2:rgba(238,242,255,.7);--ux-ink-3:rgba(238,242,255,.45);
-  --ux-line:rgba(255,255,255,.08);--ux-line-2:rgba(255,255,255,.16);
-  --ux-accent:#7b9bff;--ux-accent-soft:rgba(123,155,255,.16);--ux-accent-ink:#0d1424;
-  --ux-mint:#6fe0c6;--ux-warn:#ffc069;--ux-danger:#ff8aa0;
-  --ux-shadow:rgba(0,0,0,.45);--ux-shadow-strong:rgba(0,0,0,.72);
-}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1020;--surface:#141a2e;--ink:#eef2ff;--ink-2:#cbd5e1;--muted:#94a3b8;--line:#263049;--line-2:#334063;--primary:#818cf8;--primary-2:#a5b4fc;--soft:rgba(129,140,248,.14);--soft-line:rgba(129,140,248,.35);--shadow:0 18px 40px -18px rgba(0,0,0,.6);--shadow-sm:0 4px 14px -6px rgba(0,0,0,.5)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;font-family:var(--font);color:var(--ink);font-size:16px;line-height:1.7;overflow-x:clip;
-  background:radial-gradient(circle at 12% 18%,var(--bg1),transparent 28%),radial-gradient(circle at 88% 14%,var(--bg2),transparent 30%),radial-gradient(circle at 75% 82%,var(--bg3),transparent 28%),var(--page);background-attachment:fixed}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-header.top{display:flex;align-items:center;gap:12px;padding:20px 0}
-.mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#3b63f6,#8e9cff);color:#fff;font-weight:800;font-size:18px;box-shadow:0 10px 25px rgba(59,99,246,.28)}
-.top b{font-size:16px;font-weight:750}
-.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
-.top nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:650}
-.top nav a:hover{color:var(--primary)}
-.hero{padding:40px 0 28px;animation:pageIn .5s ease both}
-.eyebrow-pill{display:inline-block;border-radius:999px;padding:10px 15px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border:1px solid rgba(59,99,246,.14);color:#3b63f6;font-size:14px;font-weight:750;box-shadow:var(--shadow-sm)}
-h1{font-size:clamp(28px,4.4vw,44px);font-weight:850;letter-spacing:-.028em;line-height:1.2;margin:18px 0 12px;text-wrap:balance}
-.grad{background:var(--ux-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{max-width:640px;color:var(--muted);font-size:17px;margin:0}
-section.band{padding:52px 0 36px;animation:pageIn .5s ease both}
-.sec-eye{font-size:13px;font-weight:750;letter-spacing:.08em;color:var(--primary);margin:0}
-h2{font-size:24px;font-weight:750;margin:4px 0 8px;letter-spacing:-.02em}
-.sec-lead{color:var(--muted);margin:0 0 20px}
-.glass{background:var(--panel);backdrop-filter:blur(20px);border:1px solid var(--panel-line);border-radius:28px;padding:24px;box-shadow:var(--shadow)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.prompts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
-.pcard h3{font-size:17px;font-weight:700;margin:0 0 4px}
-.pcard .lvl{font-size:13px;color:var(--muted);margin:0 0 30px}
-.codewrap{position:relative}
-pre.code{margin:0;max-height:460px;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:22px;padding:22px 24px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.code-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.code-actions p{margin:0;color:var(--muted);font-size:14px}
-.steps-hint{font-size:14px;color:var(--muted);margin:12px 0 0}
-.files{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.files li{background:rgba(255,255,255,.78);border:1px solid var(--hairline);border-radius:16px;padding:12px 14px;font-size:15px}
-:root[data-theme="dark"] .files li{background:var(--panel)}
-.files code{font-weight:700;color:var(--primary)}
-.files a{text-decoration:none}
-.dbbtn{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:999px;background:var(--primary);color:#fff;font-weight:650;text-decoration:none;box-shadow:var(--shadow-sm)}.dbbtn:hover{background:var(--primary-hover)}.files a:hover code{text-decoration:underline}
-.sec-lead a{color:var(--primary);font-weight:650}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:40px 0 60px}
-.blob{position:fixed;border-radius:50%;filter:blur(40px);opacity:.5;z-index:-1;pointer-events:none;animation:float 8s ease-in-out infinite}
-@keyframes float{50%{transform:translate(10px,-18px)}}
-@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (max-width:1024px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.top nav{display:none}.glass{padding:16px;border-radius:22px}section.band{padding:36px 0 20px}}
-@media (prefers-reduced-motion:reduce){.blob,.hero,section.band{animation:none}}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:8px}
 
-/* ── Lucian UX/UI 기본 규칙 (tokens.css의 .ux base) ── */
-.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
-.ux{font-family:var(--font);color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word}
-:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
-:where(.ux) button{cursor:pointer}
-.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
-.ux [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.ux,.ux *,.ux *::before,.ux *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-</style>
+/* 헤더 */
+header.top{display:flex;align-items:flex-start;gap:20px;padding:28px 0 10px}
+.id{display:flex;flex-direction:column;gap:8px}
+.id-row{display:flex;align-items:center;gap:12px}
+.badge{display:inline-grid;place-items:center;height:34px;padding:0 12px;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;box-shadow:0 8px 18px -8px rgba(79,70,229,.7)}
+.id b{font-size:18px;font-weight:750;letter-spacing:-.02em}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:650;color:var(--primary)}
+nav.menu{margin-left:auto;display:flex;align-items:center;gap:6px;padding-top:6px}
+nav.menu a{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink-2);transition:background-color .2s,color .2s}
+nav.menu a:hover{background:var(--soft);color:var(--primary)}
+nav.menu a.lab{color:#fff;background:var(--primary);box-shadow:0 8px 18px -10px rgba(79,70,229,.9)}
+nav.menu a.lab:hover{background:var(--primary-2);color:#fff}
+nav.menu a.lab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gear{width:44px;height:44px;margin-left:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--primary);cursor:pointer;box-shadow:var(--shadow-sm)}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 
-<!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
-<style>
-.u039{position:relative;width:100%}
-.u039-tabs{position:relative;display:flex;padding:5px;border-radius:999px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
-.u039-pill{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,80px);border-radius:999px;background:var(--ux-ink);transform:translateX(var(--x,5px));box-shadow:0 8px 16px -10px var(--ux-shadow-strong);transition:transform .5s var(--ux-spring),width .5s var(--ux-spring)}
-.u039-tab{position:relative;flex:1;height:46px;border:0;padding:0 6px;border-radius:999px;background:none;font-size:15px;font-weight:680;color:var(--ux-ink-2);white-space:nowrap;transition:color .35s var(--ux-ease)}
-.u039-tab[aria-selected="true"]{color:var(--ux-page)}
-.u039-tab:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
-.u039-panel{position:relative;height:var(--h,360px);margin-top:14px;overflow:hidden;border-radius:22px;transition:height .45s var(--ux-ease)}
-.u039-list{position:absolute;inset:0 0 auto 0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.u039-row{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line);transition:transform .55s var(--ux-spring),opacity .35s var(--ux-ease)}
-.u039-art{position:relative;width:52px;height:52px;flex:none;border-radius:14px;background:var(--g);overflow:hidden;display:grid;place-items:center;font-size:24px}
-.u039-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),transparent 55%)}
-.u039-row b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.02em}
-.u039-row small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--ux-ink-2)}
-.u039-row em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:650;color:var(--ux-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}
-.u039-badge{margin-left:6px;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:800;background:var(--ux-accent-soft);color:var(--ux-accent);vertical-align:2px}
-@media (max-width:520px){.u039-tab{font-size:14px}.u039-tab .lg{display:none}.u039-row em{display:none}}
-</style>
+/* 히어로 */
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:start;padding:40px 0 18px}
+h1{font-size:clamp(28px,3.6vw,38px);line-height:1.3;letter-spacing:-.03em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--primary)}
+.hero p{margin:0;color:var(--ink-2);font-size:16.5px;line-height:1.8;max-width:640px}
+.card-info{position:relative;background:var(--surface);border-radius:20px;padding:26px 26px 20px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.card-info::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
+.card-info small{display:block;font-size:12.5px;font-weight:700;color:var(--primary)}
+.card-info h2{font-size:19px;margin:6px 0 12px;letter-spacing:-.02em}
+.card-info p{font-size:13.5px;color:var(--muted);margin:0 0 18px;line-height:1.7}
+.card-info .ic{position:absolute;right:24px;top:24px;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.card-info footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;font-size:12.5px;color:var(--muted)}
+.card-info footer b{color:var(--primary);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .2s,color .2s,transform .2s}
+.btn:hover{border-color:var(--soft-line);color:var(--primary);transform:translateY(-1px)}
+.btn .ar{color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2);color:#fff}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px 10px;box-shadow:var(--shadow-sm)}
+.notice-h{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.notice-h span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:8px;background:var(--primary);color:#fff;font-size:12.5px;font-weight:700}
+.notice-h small{color:var(--muted);font-size:12.5px}
+.notice ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:n}
+.notice li{counter-increment:n;display:flex;gap:10px;padding:6px 0;font-size:14px;color:var(--ink-2)}
+.notice li::before{content:counter(n) ".";color:var(--primary);font-weight:800;min-width:16px}
 
-<!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
-<style>
-.u008{position:relative}
-.u008-box{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;padding:14px 10px 14px 18px;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 18px 32px -24px var(--ux-shadow-strong);overflow:visible;transition:box-shadow .45s var(--ux-ease)}
-.u008-code{position:relative;flex:1;min-width:0;overflow:hidden;font-size:14.5px;line-height:1.65;color:var(--ux-ink);border-radius:8px}
-.u008-code::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ux-mint) 30%,transparent) 50%,transparent 80%);transform:translateX(-110%);pointer-events:none}
-.u008.is-copied .u008-code::after{animation:u008-sweep .7s var(--ux-ease)}
-@keyframes u008-sweep{to{transform:translateX(110%)}}
-.u008-btn{position:relative;flex:none;width:46px;height:46px;border:0;padding:0;border-radius:13px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring)}
-.u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
-.u008-btn:active{transform:scale(.88)}
-.u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
-.u008-btn svg{position:absolute;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
-.u008-ok{opacity:0;transform:scale(.4) rotate(-30deg)}
-.u008-ok path{stroke-width:2.6;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s var(--ux-ease) .1s}
-.u008.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
-.u008.is-copied .u008-cp{opacity:0;transform:scale(.4) rotate(30deg)}
-.u008.is-copied .u008-ok{opacity:1;transform:none}
-.u008.is-copied .u008-ok path{stroke-dashoffset:0}
-.u008.is-copied .u008-box{box-shadow:0 0 0 1.5px var(--ux-mint),0 0 0 6px color-mix(in srgb,var(--ux-mint) 16%,transparent),0 18px 32px -24px var(--ux-shadow-strong)}
-.u008-tip{position:absolute;right:-6px;top:-44px;padding:7px 12px;border-radius:10px;background:var(--ux-ink);color:var(--ux-page);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(8px) scale(.8);transform-origin:80% 100%;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
-.u008-tip::after{content:"";position:absolute;right:24px;bottom:-5px;width:10px;height:10px;background:inherit;border-radius:2px;transform:rotate(45deg)}
-.u008.is-copied .u008-tip{opacity:1;transform:none}
-.u008.slim .u008-box{align-items:center;padding:6px 6px 6px 16px;width:auto}
-.u008.slim .u008-code{font-size:14px;font-weight:650}
-</style>
+/* 섹션 공통 */
+section.sec{padding:64px 0 10px}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--primary);margin:0}
+h2.title{font-size:clamp(24px,2.6vw,28px);letter-spacing:-.03em;margin:4px 0 8px}
+.sub{color:var(--muted);margin:0 0 24px}
+.sub-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sub-row .sub{margin:0}
+.search{height:44px;width:min(280px,100%);border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
 
-<!-- Lucian UX/UI Prompt #014 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#014 -->
-<style>
-.u014{position:relative;width:100%;padding:22px 22px 14px;border-radius:28px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong)}
-.u014-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:12px}
-.u014-head b{display:block;font-size:20px;font-weight:760;letter-spacing:-.035em}
-.u014-sub{position:relative;display:block;width:240px;max-width:100%;height:19px;margin-top:4px;overflow:hidden;white-space:nowrap;font-size:13.5px;color:var(--ux-ink-3)}
-.u014-sub span{display:block;line-height:19px;transition:transform .5s var(--ux-spring),opacity .3s var(--ux-ease)}
-.u014-sub span+span{position:absolute;left:0;top:0;transform:translateY(100%);opacity:0;color:var(--ux-mint);font-weight:650}
-.u014.is-all .u014-sub span:first-child{transform:translateY(-100%);opacity:0}
-.u014.is-all .u014-sub span+span{transform:none;opacity:1}
-.u014-ring{position:relative;width:48px;height:48px;flex:none}
-.u014-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.u014-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
-.u014-ring .bg{stroke:var(--ux-surface-3)}
-.u014-ring .fg{stroke:var(--ux-accent);stroke-dasharray:125.7;stroke-dashoffset:calc(125.7 * (1 - var(--p,0)));transition:stroke-dashoffset .7s var(--ux-spring),stroke .4s var(--ux-ease)}
-.u014.is-all .u014-ring .fg{stroke:var(--ux-mint)}
-.u014-num{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;font-weight:760;font-variant-numeric:tabular-nums;transition:opacity .3s,transform .5s var(--ux-spring)}
-.u014-done{position:absolute;inset:9px;border-radius:50%;display:grid;place-items:center;background:var(--ux-mint);color:var(--ux-accent-ink);transform:scale(0);transition:transform .55s var(--ux-spring)}
-.u014-done svg{width:16px;height:16px;transform:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.u014.is-all .u014-num{opacity:0;transform:scale(.5)}
-.u014.is-all .u014-done{transform:none}
-.u014-list{margin:0;padding:0;list-style:none}
-.u014-row{position:relative;display:flex;align-items:center;gap:14px;padding:12px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;border-top:1px solid var(--ux-line)}
-.u014-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.u014-box{position:relative;width:26px;height:26px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ux-line-2);transition:box-shadow .3s var(--ux-ease),transform .45s var(--ux-spring)}
-.u014-box::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(140deg,#3b63f6,#38bdf8);transform:scale(0);transition:transform .45s var(--ux-spring)}
-.u014-box svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.u014-box path{stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .35s var(--ux-ease)}
-.u014-row:hover .u014-box{box-shadow:inset 0 0 0 2px var(--ux-accent)}
-.u014-row:active .u014-box{transform:scale(.86)}
-.u014-in:focus-visible+.u014-box{outline:2px solid var(--ux-accent);outline-offset:3px}
-.u014-in:checked+.u014-box{box-shadow:none}
-.u014-in:checked+.u014-box::before{transform:scale(1)}
-.u014-in:checked+.u014-box path{stroke-dashoffset:0;transition-delay:.12s}
-.u014-t{position:relative;font-size:15.5px;font-weight:600;letter-spacing:-.02em;color:var(--ux-ink);transition:color .4s var(--ux-ease)}
-.u014-t::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;border-radius:2px;background:var(--ux-ink-3);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--ux-ease)}
-.u014-in:checked~.u014-t{color:var(--ux-ink-3)}
-.u014-in:checked~.u014-t::after{transform:scaleX(1);transition-delay:.18s}
-.u014-tag{margin-left:auto;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:650;background:color-mix(in srgb,var(--k) 15%,transparent);color:var(--k);white-space:nowrap;transition:opacity .4s var(--ux-ease)}
-.u014-in:checked~.u014-tag{opacity:.4}
-</style>
+/* 멤버 카드 */
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.m{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px 18px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;transition:transform .25s,box-shadow .25s}
+.m:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.m-top{display:flex;align-items:center;gap:14px}
+.ph{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;background:var(--soft);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.ph.ini{display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--primary)}
+.m b{display:block;font-size:17px;letter-spacing:-.02em}
+.m .sch{font-size:13.5px;color:var(--muted);line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--primary);font-size:12.5px;font-weight:650}
+.contact{display:grid;gap:4px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px;color:var(--ink-2)}
+.contact a{text-decoration:none;color:var(--primary);overflow-wrap:anywhere}
+.contact span{display:flex;gap:8px}
+.contact i{font-style:normal;color:var(--muted);min-width:44px}
+.m .edit{position:absolute;right:12px;top:12px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.m .site{font-size:13.5px;color:var(--primary);text-decoration:none;overflow-wrap:anywhere}
+.lock{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--soft);color:var(--ink-2);font-size:14px}
+.lock[hidden]{display:none}
+.lock button{height:36px;padding:0 14px;border-radius:10px;border:0;background:var(--primary);color:#fff;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.state{padding:36px 10px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line-2);border-radius:16px}
+.skel{height:170px;border-radius:18px;background:linear-gradient(100deg,var(--surface) 30%,var(--soft) 50%,var(--surface) 70%);background-size:300% 100%;animation:sk 1.4s ease-in-out infinite;border:1px solid var(--line)}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 
-<!-- Lucian UX/UI Prompt #044 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#044 -->
-<style>
-.u044{position:relative;width:100%;display:flex;flex-direction:column;gap:8px}
-.u044-it{position:relative;border-radius:20px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line);transition:background-color .4s var(--ux-ease),box-shadow .5s var(--ux-ease),transform .5s var(--ux-spring)}
-.u044-it.open{box-shadow:0 0 0 1px var(--ux-line-2),0 22px 40px -22px var(--ux-shadow-strong);transform:translateY(-2px)}
-.u044-q{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px 8px 16px;border:0;border-radius:20px;background:none;font-size:15px;font-weight:680;letter-spacing:-.02em;color:var(--ux-ink);text-align:left}
-.u044-q:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
-.u044-n{font-size:12px;font-weight:800;color:var(--ux-ink-3);font-variant-numeric:tabular-nums;transition:color .3s}
-.u044-it.open .u044-n{color:var(--ux-accent)}
-.u044-t{flex:1}
-.u044-pm{position:relative;width:30px;height:30px;flex:none;border-radius:50%;background:var(--ux-surface-2);box-shadow:none;transition:background-color .35s var(--ux-ease),box-shadow .35s,transform .45s var(--ux-spring)}
-.u044-q:hover .u044-pm{transform:scale(1.1)}
-.u044-q:active .u044-pm{transform:scale(.9)}
-.u044-pm::before,.u044-pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;margin:-1px 0 0 -5.5px;border-radius:2px;background:var(--ux-ink);transition:transform .5s var(--ux-spring),background-color .3s}
-.u044-pm::after{transform:rotate(90deg)}
-.u044-it.open .u044-pm{background:var(--ux-ink);box-shadow:none}
-.u044-it.open .u044-pm::before,.u044-it.open .u044-pm::after{background:var(--ux-page)}
-.u044-it.open .u044-pm::after{transform:rotate(180deg)}
-.u044-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ux-ease)}
-.u044-it.open .u044-body{grid-template-rows:1fr}
-.u044-body>div{overflow:hidden;min-height:0}
-.u044-a{padding:0 18px 16px 42px;opacity:0;transform:translateY(-8px);transition:opacity .25s var(--ux-ease),transform .45s var(--ux-spring)}
-.u044-it.open .u044-a{opacity:1;transform:none;transition-delay:.12s}
-.u044-a p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ux-ink-2)}
-.u044-a a{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13.5px;font-weight:700;color:var(--ux-accent);text-decoration:none}
-.u044-a a:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px;border-radius:4px}
-.u044-a a i{font-style:normal;transition:transform .3s var(--ux-spring)}
-.u044-a a:hover i{transform:translateX(3px)}
-</style>
+/* 활동 자료 */
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.r{display:flex;gap:16px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s,border-color .25s}
+.r:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--soft-line)}
+.r .ri{width:48px;height:48px;flex:none;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:24px}
+.r b{display:block;font-size:16.5px;letter-spacing:-.02em}
+.r span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.r.featured{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border-color:transparent}
+.r.featured span{color:#e0e7ff}.r.featured .ri{background:rgba(255,255,255,.18)}
 
-<style>
-/* ── 상단 메뉴: Lucian #039 미끄러지는 알약 탭을 바탕으로, 늘어났다 줄어드는 알약과 아이콘 메뉴로 바꿨습니다 ── */
-.bar{position:sticky;top:10px;z-index:40;display:flex;justify-content:center;align-items:center;gap:12px;padding:16px 0 8px}
-.nv{position:relative;min-width:0;max-width:100%;border-radius:999px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 34px -8px rgba(67,89,146,.22),0 0 0 1px rgba(36,50,74,.05);padding:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-.nv::-webkit-scrollbar{display:none}
-.nv-track{position:relative;display:flex;gap:2px;width:max-content}
-.nv-pill{position:absolute;left:0;top:0;bottom:0;width:var(--w,90px);transform:translateX(var(--x,0px));border-radius:999px;background:linear-gradient(135deg,#6a8dff 0%,#3b63f6 55%,#2f55e4 100%);box-shadow:0 0 0 4px rgba(59,99,246,.17),0 10px 24px -6px rgba(59,99,246,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .5s var(--ux-spring),width .5s var(--ux-spring)}
-.nv-pill.is-stretch{transition:transform .2s var(--ux-ease),width .2s var(--ux-ease)}
-.nv-tab{position:relative;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:999px;background:none;font:inherit;font-size:15.5px;font-weight:650;letter-spacing:-.01em;color:var(--ink);cursor:pointer;white-space:nowrap;transition:color .35s var(--ux-ease)}
-.nv-tab svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nv-tab[aria-selected="true"]{color:#fff}
-.nv-tab:not([aria-selected="true"]):hover{color:var(--primary)}
-.nv-tab:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.theme{position:relative;flex:none;width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.9);box-shadow:0 12px 30px -10px rgba(67,89,146,.28),0 0 0 1px rgba(36,50,74,.05);display:grid;place-items:center;color:#e8890c;cursor:pointer;transition:transform .45s var(--ux-spring)}
-.theme:active{transform:scale(.9)}
-.theme:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.theme svg{position:absolute;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s var(--ux-ease),transform .55s var(--ux-spring)}
-.theme .sun{opacity:0;transform:rotate(-90deg) scale(.5)}
-.is-dark .theme{color:#ffd27a}
-.is-dark .theme .moon{opacity:0;transform:rotate(90deg) scale(.5)}
-.is-dark .theme .sun{opacity:1;transform:none}
-.is-dark .nv,.is-dark .theme{background:rgba(21,30,51,.82);border-color:rgba(255,255,255,.1);box-shadow:0 12px 34px -8px rgba(0,0,0,.5)}
-.is-dark .eyebrow-pill{background:rgba(255,255,255,.08);border-color:rgba(123,155,255,.25);color:#9db4ff}
-/* ── 패널: 고른 메뉴 하나만 보이고, 이동한 방향에서 미끄러져 들어옵니다 ── */
-.panels{display:grid;overflow-x:clip;padding-top:6px}
-.panel{grid-area:1/1;min-width:0}
-.panel[hidden]{display:none}
-.panel>section.band:first-child{padding-top:30px}
-.home-hero{padding:34px 0 10px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.brand b{font-weight:750}
-.go-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px;margin-top:30px}
-.go-card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--panel-line);border-radius:24px;padding:20px 20px 22px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .35s var(--ux-spring),box-shadow .3s}
-.go-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.go-card:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.go-e{font-size:30px;line-height:1.2}
-.go-card b{font-size:17px}
-.go-card span:not(.go-e){font-size:14.5px;color:var(--muted);line-height:1.55}
-.go-card i{position:absolute;right:18px;top:18px;font-style:normal;color:var(--primary);font-weight:800;transition:transform .3s var(--ux-spring)}
-.go-card:hover i{transform:translateX(3px)}
-.code-tabs{margin-bottom:0}
-.panel section.band{animation:none}
+footer.site{margin-top:70px;padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13.5px}
+
+/* 대화 상자 */
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:0 30px 80px -20px rgba(15,23,42,.45)}
+dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
+.dlg{padding:24px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:19px}
+.dlg p{margin:0;font-size:14px;color:var(--muted)}
+.dlg label{display:grid;gap:4px;font-size:13.5px;font-weight:650;color:var(--ink-2)}
+.dlg input{height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.dlg .err{color:#dc2626;font-size:13.5px;min-height:1.2em}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.dlg .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;transition:opacity .25s,transform .35s;pointer-events:none;z-index:60;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media (max-width:760px){
-  .bar{gap:8px;padding-top:10px}
-  .nv-tab{padding:0 14px;gap:6px;font-size:14.5px}
-  .nv-tab:not([aria-selected="true"]) .lb{display:none}
-  .theme{width:48px;height:48px;border-radius:15px}
+  header.top{flex-wrap:wrap;gap:12px}
+  nav.menu{margin-left:0;width:100%;overflow-x:auto;padding-top:0;scrollbar-width:none}
+  nav.menu::-webkit-scrollbar{display:none}
+  nav.menu a{flex:none;padding:0 12px}
+  .gear{margin-left:auto}
+  .dlg .grid2{grid-template-columns:1fr}
 }
-@media (max-width:420px){.nv{padding:5px}.nv-tab{padding:0 10px;height:44px}.theme{width:44px;height:44px}.bar{gap:6px}}
-</style>
-<style>
-/* ── 기록부(시트 DB) ── */
-.rhero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 0 26px}
-.rhero p{color:var(--muted);margin:0;max-width:560px}
-.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px}
-.node{background:var(--ux-surface);border:1px solid var(--hairline);border-radius:18px;padding:16px 10px;text-align:center;box-shadow:var(--shadow-sm)}
-.node .e{font-size:30px;line-height:1.2}
-.node b{display:block;font-size:15px;margin-top:6px}
-.node small{display:block;font-size:13px;color:var(--muted);line-height:1.4}
-.arrow{color:var(--primary);font-size:22px;font-weight:800}
-.flow-note{margin:14px 0 0;font-size:14px;color:var(--muted)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ux-ink-3);margin-right:6px;vertical-align:1px}
-.dot.on{background:var(--ux-mint);box-shadow:0 0 0 4px color-mix(in srgb,var(--ux-mint) 22%,transparent)}
-.dot.err{background:var(--ux-danger)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 22px}
-.stat{background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm)}
-.stat span{font-size:14px;color:var(--muted)}
-.stat b{display:block;font-size:clamp(26px,3vw,34px);font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
-.meter{height:8px;border-radius:99px;background:var(--ux-surface-3);overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,#2bb39a,#7fd8c9);border-radius:inherit;transition:width .6s var(--ux-ease)}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.seg{display:flex;padding:4px;border-radius:999px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
-.seg button{border:0;background:none;font:inherit;font-size:14px;font-weight:650;color:var(--muted);height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ux-ink);color:var(--ux-page)}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--ux-line-2);border-radius:12px;height:44px;padding:0 12px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.toolbar .search{flex:1 1 200px}
-.toolbar select{width:auto;flex:0 0 auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:background-color .2s}
-.btn:hover{background:var(--primary-hover)}
-.btn[disabled]{opacity:.55;cursor:progress}
-.btn.ghost{background:var(--ux-surface);color:var(--primary);box-shadow:0 0 0 1px var(--ux-line-2)}
-.btn.ghost:hover{background:var(--ux-surface-2)}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;font-weight:700;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--ux-line-2);white-space:nowrap}
-td{padding:12px 10px;border-bottom:1px solid var(--hairline);vertical-align:middle}
-td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.type{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:650;background:var(--ux-accent-soft);color:var(--primary);white-space:nowrap}
-.st{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .2s}
-.st:active{transform:scale(.94)}
-.st.ok{background:var(--ok-bg);color:var(--ok)}
-.st.no{background:var(--no-bg);color:var(--no)}
-.st[disabled]{opacity:.6;cursor:progress}
-.state{padding:34px 10px;text-align:center;color:var(--muted)}
-.state b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-.state ol{display:inline-block;text-align:left;margin:10px 0 0;padding-left:20px}
-.form{display:grid;gap:12px}
-.form label{display:grid;gap:5px;font-size:14px;font-weight:650}
-.form .hint{font-size:13px;color:var(--muted);font-weight:400}
-.form h2,.side h2{font-size:19px;margin:0 0 4px;letter-spacing:-.02em}
-.side{display:grid;gap:18px}
-.codebox{display:flex;gap:8px}
-.codebox input{flex:1}
-.small{font-size:13px;color:var(--muted);margin:0}
-.rfooter{margin-top:40px;text-align:center;color:var(--muted);font-size:14px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:1024px){.rhero,.main{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat span{font-size:13px}
-  .flow{grid-template-columns:minmax(0,1fr);}.arrow{transform:rotate(90deg);justify-self:center;line-height:1}
-  .glass{padding:16px;border-radius:22px}
-  table.stack thead{display:none}
-  table.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--hairline)}
-  table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}
-  table.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted);font-size:13px}
-}
-
-/* Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
-   토스트 알림: 쌓임·시간 막대·닫기·밀어서 닫기를 살리고 '실행 취소'는 뺐습니다(시트에 쓴 내용은 되돌리지 않음). */
-.u435{position:fixed;right:20px;bottom:20px;width:min(360px,calc(100vw - 40px));z-index:50;pointer-events:none}
-.u435-rg{position:relative;height:76px}
-.u435-t{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:11px;padding:0 8px 0 14px;border-radius:16px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 14px 30px -14px var(--ux-shadow-strong),0 2px 6px -2px var(--ux-shadow);transform-origin:50% 100%;transform:translate3d(var(--x,0px),var(--y,0px),0) scale(var(--s,1));opacity:var(--o,1);transition:transform .62s cubic-bezier(.3,1.42,.52,1),opacity .3s var(--ux-ease);touch-action:pan-y;user-select:none;cursor:grab;pointer-events:auto}
-.u435-t.is-drag{transition:opacity .3s var(--ux-ease);cursor:grabbing}
-.u435-t>*{transition:opacity .25s var(--ux-ease)}
-.u435-t.is-back>*{opacity:0}
-.u435-ic{position:relative;flex:none;width:22px;height:22px}
-.u435-ic>span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center}
-.u435-ic .ok{background:var(--ux-mint);color:var(--ux-surface)}
-.u435-t.is-err .u435-ic .ok{background:var(--ux-danger)}
-.u435-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.u435-ic .ok path{stroke-dasharray:18;stroke-dashoffset:18;animation:u435-draw .4s var(--ux-ease) .22s forwards}
-.u435-t.is-in .u435-ic .ok{animation:u435-pop .5s cubic-bezier(.34,1.7,.5,1) .08s both}
-@keyframes u435-draw{to{stroke-dashoffset:0}}
-@keyframes u435-pop{from{transform:scale(.3)}}
-.u435-tx{flex:1;min-width:0;display:grid}
-.u435-tx b{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.u435-x{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:8px;display:grid;place-items:center;background:none;color:var(--ux-ink-3);cursor:pointer;transition:background-color .15s,color .15s}
-.u435-x:hover{background:var(--ux-surface-2);color:var(--ux-ink)}
-.u435-x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.u435-pb{position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;overflow:hidden}
-.u435-pb i{display:block;height:100%;border-radius:inherit;background:var(--ux-mint);opacity:.75;transform-origin:0 50%;animation:u435-pb linear forwards}
-.u435-t.is-err .u435-pb i{background:var(--ux-danger)}
-@keyframes u435-pb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.u435-rg.is-paused .u435-pb i{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.u435-pb{display:none}.ux,.ux *{animation-duration:.001ms!important;transition-duration:.001ms!important}.meter i{transition:none}}
-.rhero h1{margin-top:14px}
-.rfooter{margin:26px 0 0;text-align:center;color:var(--muted);font-size:14px}
-.lead-p{max-width:640px;color:var(--muted);font-size:17px;margin:0}
-.code-desc{margin:0 0 12px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skel{animation:none}.m,.r,.btn{transition:none}}
 </style>
 </head>
 <body>
-<span class="blob" style="left:-80px;top:120px;width:300px;height:300px;background:#ffcf70"></span>
-<span class="blob" style="right:-60px;top:40px;width:280px;height:280px;background:#7fd8c9;animation-delay:-3s"></span>
-<span class="blob" style="right:12%;bottom:-80px;width:260px;height:260px;background:#ff9fb5;animation-delay:-5s"></span>
-
 <div class="wrap">
-<header class="bar">
-  <nav class="nv" aria-label="메뉴">
-    <div class="nv-track" role="tablist" aria-label="메뉴">
-      <span class="nv-pill" aria-hidden="true"></span>
-      <button class="nv-tab" type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="false" aria-label="홈" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span class="lb">홈</span></button><button class="nv-tab" type="button" role="tab" id="t-steps" aria-controls="p-steps" aria-selected="false" aria-label="단계" data-tab="steps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="2"/></svg><span class="lb">단계</span></button><button class="nv-tab" type="button" role="tab" id="t-records" aria-controls="p-records" aria-selected="false" aria-label="기록부" data-tab="records"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lb">기록부</span></button><button class="nv-tab" type="button" role="tab" id="t-prompts" aria-controls="p-prompts" aria-selected="false" aria-label="프롬프트" data-tab="prompts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span class="lb">프롬프트</span></button><button class="nv-tab" type="button" role="tab" id="t-check" aria-controls="p-check" aria-selected="false" aria-label="체크리스트" data-tab="check"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="lb">체크리스트</span></button><button class="nv-tab" type="button" role="tab" id="t-code" aria-controls="p-code" aria-selected="false" aria-label="코드" data-tab="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"/></svg><span class="lb">코드</span></button>
-    </div>
+<header class="top">
+  <div class="id">
+    <div class="id-row"><span class="badge">GG 13</span><b id="appName">경기 초등 수석 13기</b></div>
+    <span class="tag">✨ 경기도 초등수석교사 13기 공식 공간</span>
+  </div>
+  <nav class="menu" aria-label="주 메뉴">
+    <a href="#about">소개</a>
+    <a href="#members">13기 멤버</a>
+    <a href="#resources">활동 자료</a>
+    <a class="lab" href="lab/">실습 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <button class="gear" id="gear" type="button" aria-label="로그인">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
   </nav>
-  <button class="theme" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기">
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
-  </button>
 </header>
 
-<main class="panels">
-<section class="panel" id="p-home" role="tabpanel" aria-labelledby="t-home" hidden>
-  <div class="home-hero">
-    <div class="brand"><span class="mark" aria-hidden="true">JP</span><b>13기 수석교사 연수</b></div>
-    <span class="eyebrow-pill">✨ 바이브 코딩 실습 가이드</span>
-    <h1>말로 설명하면 도구가 됩니다<br><span class="grad">시트 → 스크립트 → GitHub</span></h1>
-    <p class="lead-p">강의를 들으며 이 페이지를 옆에 열어 두세요. 위 메뉴에서 <strong>단계별 할 일</strong>, <strong>기록부 앱</strong>, <strong>프롬프트</strong>, <strong>체크리스트</strong>, <strong>완성 코드</strong>를 골라 볼 수 있습니다.</p>
-    <div class="go-grid"><button type="button" class="go-card" data-go="steps"><span class="go-e" aria-hidden="true">🧭</span><b>세 단계 한눈에</b><span>시트 → 스크립트 → GitHub, 단계마다 <strong>할 일과 시간</strong>을 봅니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="records"><span class="go-e" aria-hidden="true">📒</span><b>기록부 앱</b><span>웹에서 쓴 기록이 <strong>구글 시트에 바로 저장</strong>됩니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="prompts"><span class="go-e" aria-hidden="true">💬</span><b>프롬프트</b><span>AI에 <strong>그대로 붙여 넣는</strong> 질문 8개.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="check"><span class="go-e" aria-hidden="true">✅</span><b>체크리스트 · FAQ</b><span>실습 진행을 체크하고 <strong>막히는 곳</strong>을 확인합니다.</span><i aria-hidden="true">→</i></button><button type="button" class="go-card" data-go="code"><span class="go-e" aria-hidden="true">🧩</span><b>코드 · 자료</b><span><strong>Code.gs · Api.gs</strong> 전체 코드와 저장소 자료.</span><i aria-hidden="true">→</i></button></div>
-  </div>
-</section>
-
-<section class="panel" id="p-steps" role="tabpanel" aria-labelledby="t-steps" hidden>
-<section class="band">
-  <p class="sec-eye">STEPS</p>
-  <h2>🧭 세 단계 한눈에 보기</h2>
-  <p class="sec-lead">탭을 눌러 단계를 바꿔 보세요. 키보드는 좌우 방향키로 옮깁니다.</p>
-  <div class="glass">
-    <div class="ux u039">
-      <div class="u039-tabs" role="tablist" aria-label="실습 단계">
-        <span class="u039-pill" aria-hidden="true"></span>
-        <button class="u039-tab" type="button" role="tab" aria-selected="true">①<span class="lg"> 구글</span> 시트</button>
-        <button class="u039-tab" type="button" role="tab" aria-selected="false">②<span class="lg"> 앱스</span> 스크립트</button>
-        <button class="u039-tab" type="button" role="tab" aria-selected="false">③ GitHub<span class="lg"> (선택)</span></button>
-      </div>
-      <div class="u039-panel" role="tabpanel"></div>
-    </div>
-  </div>
-</section>
-</section>
-
-<section class="panel" id="p-records" role="tabpanel" aria-labelledby="t-records" hidden>
-<section class="band rec">
-
-<section class="rhero">
-  <div>
-    <span class="eyebrow-pill">📒 시트 DB 실습</span>
-    <h1>수업 나눔 기록부<br><span class="grad">구글 시트가 DB입니다</span></h1>
-    <p>이 페이지에서 등록하거나 제출 상태를 바꾸면 <strong>앱스 스크립트 웹 앱</strong>을 거쳐 <strong>구글 시트에 바로 저장</strong>됩니다. 시트를 열어 두고 함께 보세요.</p>
-  </div>
-  <div class="glass">
-    <div class="flow" aria-label="데이터 흐름: 웹 페이지에서 앱스 스크립트를 거쳐 구글 시트로">
-      <div class="node"><div class="e" aria-hidden="true">🌐</div><b>웹 페이지</b><small>master.cap89.com</small></div>
-      <span class="arrow" aria-hidden="true">→</span>
-      <div class="node"><div class="e" aria-hidden="true">⚙️</div><b>Apps Script</b><small>doGet · doPost</small></div>
-      <span class="arrow" aria-hidden="true">→</span>
-      <div class="node"><div class="e" aria-hidden="true">📊</div><b>구글 시트</b><small>‘기록부’ 탭</small></div>
-    </div>
-    <p class="flow-note" id="conn"><span class="dot" aria-hidden="true"></span>연결 확인 중…</p>
-  </div>
-</section>
-
-<div class="stats" aria-live="polite">
-  <div class="stat"><span>전체 기록</span><b id="sAll">–</b></div>
-  <div class="stat"><span>보고서 제출</span><b id="sOk">–</b><div class="meter" aria-hidden="true"><i id="sBar" style="width:0%"></i></div></div>
-  <div class="stat"><span>미제출</span><b id="sNo">–</b></div>
-</div>
-
-<div class="main">
-  <section class="glass" aria-labelledby="listTitle">
-    <h2 id="listTitle" class="sr">기록 목록</h2>
-    <div class="toolbar">
-      <div class="seg" role="group" aria-label="보고서 상태로 거르기">
-        <button type="button" data-f="all" aria-pressed="true">전체</button>
-        <button type="button" data-f="미제출" aria-pressed="false">미제출</button>
-        <button type="button" data-f="제출" aria-pressed="false">제출</button>
-      </div>
-      <select id="fType" aria-label="유형으로 거르기"><option value="">모든 유형</option></select>
-      <input class="search" id="q" type="search" placeholder="교사·교과 검색" aria-label="교사나 교과로 검색">
-      <button class="btn ghost" id="reload" type="button">↻ 새로고침</button>
-    </div>
-    <div class="tablewrap">
-      <table class="stack">
-        <thead><tr><th>날짜</th><th>교사</th><th>교과</th><th>유형</th><th>보고서</th><th>안내 발송</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <div id="state" class="state">불러오는 중…</div>
-    </div>
-  </section>
-
-  <aside class="side">
-    <section class="glass">
-      <h2>🔑 편집 코드</h2>
-      <p class="small">등록과 상태 변경에는 강사가 알려 준 편집 코드가 필요합니다. 이 브라우저에만 기억됩니다.</p>
-      <div class="codebox" style="margin-top:10px">
-        <input id="editCode" inputmode="numeric" autocomplete="off" placeholder="6자리 코드" aria-label="편집 코드">
-        <button class="btn ghost" id="checkCode" type="button">확인</button>
-      </div>
-    </section>
-    <section class="glass">
-      <form class="form" id="addForm" novalidate>
-        <h2>➕ 새 기록 등록</h2>
-        <label>날짜<input id="fDate" type="date" required></label>
-        <label>교사<input id="fTeacher" maxlength="30" required placeholder="예: 교사A"></label>
-        <label>교과<input id="fSubject" maxlength="30" required placeholder="예: 국어"></label>
-        <label>유형<select id="fTypeIn"></select></label>
-        <label>이메일 <span class="hint">(선택 · 안내 메일용, 화면에는 표시되지 않음)</span><input id="fEmail" type="email" maxlength="120" placeholder="name@school.kr"></label>
-        <button class="btn" id="addBtn" type="submit">시트에 저장</button>
-        <p class="small">실습에는 실명 대신 가상 이름을 써 주세요.</p>
-      </form>
-    </section>
-  </aside>
-</div>
-
-
-<p class="rfooter">데이터는 구글 시트 ‘13기 연수’의 ‘기록부’ 탭에 저장됩니다.</p>
-</section>
-</section>
-
-<section class="panel" id="p-prompts" role="tabpanel" aria-labelledby="t-prompts" hidden>
-<section class="band">
-  <p class="sec-eye">PROMPTS</p>
-  <h2>💬 그대로 복사해 쓰는 프롬프트</h2>
-  <p class="sec-lead">AI(ChatGPT, Claude, Gemini 등)에 붙여 넣고, 내 시트에 맞게 <strong>시트 이름과 열 위치만</strong> 바꿔 쓰세요.</p>
-  <div class="prompts" id="promptList"></div>
-</section>
-</section>
-
-<section class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check" hidden>
-<section class="band">
-  <div class="grid2">
+<section id="about">
+  <div class="hero">
     <div>
-      <p class="sec-eye">CHECKLIST</p>
-      <h2>✅ 실습 체크리스트</h2>
-      <p class="sec-lead">체크한 항목은 이 브라우저에 기억됩니다.</p>
-      <div class="ux u014">
-        <div class="u014-head">
-          <div>
-            <b>오늘의 실습</b>
-            <span class="u014-sub" aria-live="polite"><span>하나씩 체크해 보세요</span><span>모든 실습을 마쳤습니다 🎉</span></span>
-          </div>
-          <div class="u014-ring" aria-hidden="true">
-            <svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" cx="24" cy="24" r="20"/></svg>
-            <span class="u014-num">0/6</span>
-            <span class="u014-done"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span>
-          </div>
-        </div>
-        <ul class="u014-list" id="checkList"></ul>
-      </div>
+      <h1>수업의 감동을 더하는 미래교육,<br><em>함께 연구하고 실천합니다.</em></h1>
+      <p>경기도 내 초등학교 수석교사 13기 선생님들의 전문성 나눔과 수업 연구, 그리고 현장 중심의 디지털·AI 교육 혁신 사례를 담아내는 공간입니다.<br>함께 소통하며 성장하는 뜻깊은 여정에 동참해 주세요.</p>
     </div>
-    <div>
-      <p class="sec-eye">FAQ</p>
-      <h2>🙋 자주 묻는 질문</h2>
-      <p class="sec-lead">실습 중 자주 막히는 부분을 모았습니다.</p>
-      <div class="ux u044" id="faq"></div>
-    </div>
+    <aside class="card-info">
+      <span class="ic" aria-hidden="true">📖</span>
+      <small>경기도 초등 수석교사 13기</small>
+      <h2>수업 연구와 동반 성장</h2>
+      <p>함께 나누고 실천하는 경기도 초등수석교사 13기의 깊이 있는 전문성과 따뜻한 동행의 기록 공간입니다.</p>
+      <footer><span>Gyeonggi Cohort 13</span><b>#수업나눔 #미래교육</b></footer>
+    </aside>
+  </div>
+  <div class="actions" id="actions">
+    <a class="btn" href="#members">13기 멤버 보기 <span class="ar" aria-hidden="true">↓</span></a>
+    <a class="btn" href="#resources">주요 활동</a>
+    <a class="btn primary" href="lab/">바이브 코딩 실습 <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="notice" aria-labelledby="noticeTitle">
+    <div class="notice-h"><span id="noticeTitle">📢 공지사항</span><small>Notice</small></div>
+    <ol id="notices"><li>공지를 불러오는 중입니다…</li></ol>
   </div>
 </section>
-</section>
 
-<section class="panel" id="p-code" role="tabpanel" aria-labelledby="t-code" hidden>
-<section class="band">
-  <p class="sec-eye">CODE</p>
-  <h2>🧩 완성 코드</h2>
-  <div class="code-actions">
-    <div class="seg code-tabs" role="group" aria-label="코드 파일 고르기">
-      <button type="button" data-file="gs" aria-pressed="true">Code.gs</button>
-      <button type="button" data-file="api" aria-pressed="false">Api.gs</button>
-    </div>
-    <div class="ux u008 slim" id="codeCopy">
-      <div class="u008-box">
-        <span class="u008-code">코드 전체 복사</span>
-        <button class="u008-btn" type="button" aria-label="보이는 코드 전체 복사">
-          <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
-          <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
-        </button>
-        <span class="u008-tip" role="status"></span>
-      </div>
-    </div>
+<section class="sec" id="members">
+  <p class="eyebrow">MEMBERS</p>
+  <h2 class="title">13기 멤버 소개</h2>
+  <div class="sub-row">
+    <p class="sub" id="memberSub">경기도 초등수석교사 13기 선생님들을 소개합니다.</p>
+    <input class="search" id="q" type="search" placeholder="이름·학교·전문 분야 검색" aria-label="멤버 검색">
   </div>
-  <p class="code-desc" id="codeDesc">시트에서 <strong>확장 프로그램 → Apps Script</strong>를 열고 붙여 넣은 뒤 저장하세요. 메뉴 추가 · 미제출자 안내 메일 · 결과 보고서 생성.</p>
-  <pre class="code" id="codeText">/**
- * 수석교사 도구 — 바이브 코딩 연수 예제
- * 시트 이름: '기록부'
- * 열 구성: A 날짜 | B 교사 | C 교과 | D 유형 | E 보고서(제출/미제출) | F 이메일 | G 안내발송일
- *
- * 사용 전: 반드시 시트 사본에서, 이메일을 본인 주소로 바꾼 테스트 데이터로 먼저 실행하세요.
- */
-
-const SHEET_NAME = '기록부';
-
-/** 시트를 열 때 '수석교사 도구' 메뉴를 추가합니다. */
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('수석교사 도구')
-    .addItem('미제출자 안내 메일 보내기', 'sendReminders')
-    .addItem('결과 보고서 문서 만들기', 'createReport')
-    .addToUi();
-}
-
-/** E열이 '미제출'이고 G열(안내발송일)이 비어 있는 행에 개별 안내 메일을 보냅니다. */
-function sendReminders() {
-  const ui = SpreadsheetApp.getUi();
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    ui.alert(`'${SHEET_NAME}' 시트를 찾을 수 없습니다. 시트 이름을 확인해 주세요.`);
-    return;
-  }
-
-  const rows = sheet.getDataRange().getValues();
-  const targets = [];
-  for (let i = 1; i &lt; rows.length; i++) {
-    const [date, teacher, subject, type, status, email, sentAt] = rows[i];
-    if (status === '미제출' &amp;&amp; email &amp;&amp; !sentAt) {
-      targets.push({ row: i + 1, date, teacher, subject, type, email });
-    }
-  }
-
-  if (targets.length === 0) {
-    ui.alert('안내 메일을 보낼 대상이 없습니다.');
-    return;
-  }
-
-  const answer = ui.alert(
-    `${targets.length}명에게 안내 메일을 보냅니다. 계속할까요?`,
-    ui.ButtonSet.YES_NO
-  );
-  if (answer !== ui.Button.YES) return;
-
-  const tz = Session.getScriptTimeZone();
-  targets.forEach((t) =&gt; {
-    const when = Utilities.formatDate(new Date(t.date), tz, 'M월 d일');
-    const subjectLine = `[수업 나눔] ${when} ${t.type} 보고서 제출 안내`;
-    const body =
-      `${t.teacher} 선생님, 안녕하세요.\n\n` +
-      `${when}에 진행하신 ${t.subject} ${t.type}의 보고서가 아직 제출되지 않아 안내드립니다.\n` +
-      `편하실 때 제출해 주시면 감사하겠습니다.\n\n수석교사 드림`;
-    GmailApp.sendEmail(t.email, subjectLine, body);
-    sheet.getRange(t.row, 7).setValue(new Date());
-  });
-
-  ui.alert(`${targets.length}명에게 안내 메일을 보냈습니다.`);
-}
-
-/** 기록부를 읽어 유형별 건수와 교과별 목록을 담은 구글 문서 보고서를 만듭니다. */
-function createReport() {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    SpreadsheetApp.getUi().alert(`'${SHEET_NAME}' 시트를 찾을 수 없습니다.`);
-    return;
-  }
-  const rows = sheet.getDataRange().getValues().slice(1).filter((r) =&gt; r[0]);
-  const tz = Session.getScriptTimeZone();
-
-  const byType = {};
-  const bySubject = {};
-  rows.forEach(([date, teacher, subject, type, status]) =&gt; {
-    byType[type] = (byType[type] || 0) + 1;
-    (bySubject[subject] = bySubject[subject] || []).push(
-      `${Utilities.formatDate(new Date(date), tz, 'M/d')} ${teacher} · ${type} (${status})`
-    );
-  });
-
-  const doc = DocumentApp.create('2027학년도 1학기 수업 나눔 결과');
-  const body = doc.getBody();
-  body.appendParagraph('2027학년도 1학기 수업 나눔 결과').setHeading(DocumentApp.ParagraphHeading.TITLE);
-  body.appendParagraph(`총 ${rows.length}건`);
-
-  body.appendParagraph('유형별 건수').setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  const table = [['유형', '건수']].concat(Object.keys(byType).map((k) =&gt; [k, String(byType[k])]));
-  body.appendTable(table);
-
-  body.appendParagraph('교과별 목록').setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  Object.keys(bySubject).sort().forEach((subject) =&gt; {
-    body.appendParagraph(subject).setHeading(DocumentApp.ParagraphHeading.HEADING2);
-    bySubject[subject].forEach((line) =&gt; body.appendListItem(line));
-  });
-
-  doc.saveAndClose();
-  const html = HtmlService.createHtmlOutput(
-    `&lt;p&gt;보고서를 만들었습니다.&lt;/p&gt;&lt;p&gt;&lt;a href="${doc.getUrl()}" target="_blank"&gt;문서 열기&lt;/a&gt;&lt;/p&gt;`
-  ).setWidth(320).setHeight(120);
-  SpreadsheetApp.getUi().showModalDialog(html, '결과 보고서');
-}
-</pre>
-  <pre class="code" id="apiText" hidden>/**
- * 시트를 DB로 쓰는 웹 앱 API — master.cap89.com/app/ 이 이 API를 호출합니다.
- * Code.gs와 같은 Apps Script 프로젝트에 함께 넣어 사용합니다.
- *
- * 처음 한 번:
- *   1) 편집기에서 setup 함수를 선택해 실행 → '기록부' 시트와 머리글, 편집 코드가 만들어집니다.
- *      (실행 로그에 편집 코드가 표시됩니다. 프로젝트 설정 → 스크립트 속성 → EDIT_CODE 에서도 볼 수 있습니다.)
- *   2) 배포 → 배포 관리 → 기존 배포 수정(연필) → 버전: 새 버전 → 배포
- *      실행 계정: 나 / 액세스 권한: 모든 사용자   (배포 주소는 그대로 유지됩니다)
- *
- * API
- *   GET  ?action=list                           → { ok, rows:[{id,date,teacher,subject,type,status,sentAt}] }
- *   POST {action:'add', code, date, teacher, subject, type, email?}
- *   POST {action:'setStatus', code, id, status:'제출'|'미제출'}
- *   POST 본문은 Content-Type: text/plain 의 JSON 문자열로 보냅니다(브라우저 CORS 사전 요청을 피하기 위해).
- *
- * 개인정보: 이메일(F열)은 저장만 하고 API 응답에는 절대 포함하지 않습니다.
- */
-
-const DB_SHEET = '기록부';
-const HEADERS = ['날짜', '교사', '교과', '유형', '보고서', '이메일', '안내발송일'];
-const TYPES = ['수업 공개', '컨설팅', '협의회', '기타'];
-const STATUSES = ['제출', '미제출'];
-
-/** '기록부' 시트, 머리글, 편집 코드를 준비합니다. 여러 번 실행해도 안전합니다. */
-function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(DB_SHEET);
-  if (!sh) {
-    const first = ss.getSheets()[0];
-    if (ss.getSheets().length === 1 &amp;&amp; first.getLastRow() === 0) {
-      first.setName(DB_SHEET); // 비어 있는 '시트1'은 이름만 바꿔 씁니다
-      sh = first;
-    } else {
-      sh = ss.insertSheet(DB_SHEET);
-    }
-  }
-  if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange('A:A').setNumberFormat('yyyy-mm-dd');
-  }
-  const props = PropertiesService.getScriptProperties();
-  let code = props.getProperty('EDIT_CODE');
-  if (!code) {
-    code = String(Math.floor(100000 + Math.random() * 900000));
-    props.setProperty('EDIT_CODE', code);
-  }
-  Logger.log('준비 완료. 편집 코드: ' + code);
-}
-
-function doGet(e) {
-  try {
-    const action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || 'list';
-    if (action === 'list') return json_({ ok: true, rows: listRows_() });
-    if (action === 'ping') return json_({ ok: true, time: new Date().toISOString() });
-    return json_({ ok: false, error: '알 수 없는 요청입니다.' });
-  } catch (err) {
-    return json_({ ok: false, error: String(err.message || err) });
-  }
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  try {
-    const body = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || '{}');
-    checkCode_(body.code);
-    lock.waitLock(10000); // 동시에 여러 명이 저장해도 행이 섞이지 않게 합니다
-    if (body.action === 'add') return json_({ ok: true, row: addRow_(body) });
-    if (body.action === 'setStatus') return json_({ ok: true, row: setStatus_(body) });
-    if (body.action === 'check') return json_({ ok: true });
-    return json_({ ok: false, error: '알 수 없는 요청입니다.' });
-  } catch (err) {
-    return json_({ ok: false, error: String(err.message || err) });
-  } finally {
-    try { lock.releaseLock(); } catch (ignore) {}
-  }
-}
-
-function sheet_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(DB_SHEET);
-  if (!sh) throw new Error("'기록부' 시트가 없습니다. 편집기에서 setup을 먼저 실행해 주세요.");
-  return sh;
-}
-
-function checkCode_(code) {
-  const expected = PropertiesService.getScriptProperties().getProperty('EDIT_CODE');
-  if (!expected) throw new Error('편집 코드가 설정되지 않았습니다. setup을 먼저 실행해 주세요.');
-  if (String(code || '').trim() !== expected) throw new Error('편집 코드가 맞지 않습니다.');
-}
-
-function fmtDate_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  return v ? String(v) : '';
-}
-
-/** 이메일(F열)을 뺀 공개용 행 객체 */
-function toPublic_(r, rowNumber) {
-  return {
-    id: rowNumber,
-    date: fmtDate_(r[0]),
-    teacher: String(r[1] || ''),
-    subject: String(r[2] || ''),
-    type: String(r[3] || ''),
-    status: String(r[4] || ''),
-    sentAt: fmtDate_(r[6])
-  };
-}
-
-function listRows_() {
-  const sh = sheet_();
-  const last = sh.getLastRow();
-  if (last &lt; 2) return [];
-  const values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
-  const rows = [];
-  values.forEach((r, i) =&gt; { if (r[0] || r[1]) rows.push(toPublic_(r, i + 2)); });
-  return rows;
-}
-
-function clean_(v, max) {
-  return String(v == null ? '' : v).replace(/^[=+\-@]+/, '').trim().slice(0, max); // 수식 주입 방지
-}
-
-function addRow_(b) {
-  const date = clean_(b.date, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('날짜는 YYYY-MM-DD 형식이어야 합니다.');
-  const teacher = clean_(b.teacher, 30);
-  const subject = clean_(b.subject, 30);
-  const type = TYPES.indexOf(b.type) &gt;= 0 ? b.type : '기타';
-  const email = clean_(b.email, 120);
-  if (!teacher || !subject) throw new Error('교사와 교과를 입력해 주세요.');
-  if (email &amp;&amp; !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('이메일 형식을 확인해 주세요.');
-  const sh = sheet_();
-  const parts = date.split('-').map(Number);
-  const row = [new Date(parts[0], parts[1] - 1, parts[2]), teacher, subject, type, '미제출', email, ''];
-  sh.appendRow(row);
-  return toPublic_(row, sh.getLastRow());
-}
-
-function setStatus_(b) {
-  const id = Number(b.id);
-  const sh = sheet_();
-  if (!(id &gt;= 2 &amp;&amp; id &lt;= sh.getLastRow())) throw new Error('해당 기록을 찾을 수 없습니다.');
-  if (STATUSES.indexOf(b.status) &lt; 0) throw new Error('상태는 제출 또는 미제출이어야 합니다.');
-  sh.getRange(id, 5).setValue(b.status);
-  return toPublic_(sh.getRange(id, 1, 1, HEADERS.length).getValues()[0], id);
-}
-
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-</pre>
-  <p class="steps-hint">시트 이름은 <strong>기록부</strong>, 열은 A 날짜 · B 교사 · C 교과 · D 유형 · E 보고서 · F 이메일 · G 안내발송일 순서를 가정합니다.</p>
+  <div class="lock" id="lockBar"><span>🔒 연락처는 13기 선생님들만 볼 수 있습니다. 톱니바퀴에서 비밀번호를 입력해 주세요.</span><button type="button" id="lockLogin">로그인</button></div>
+  <div class="members" id="memberGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
-<section class="band">
-  <p class="sec-eye">FILES</p>
-  <h2>📁 저장소에 함께 있는 자료</h2>
-  <p class="sec-lead">전체 자료: <a href="https://github.com/jpparkcap89/master13">github.com/jpparkcap89/master13</a></p>
-  <ul class="files">
-    <li><a href="sheets/수업나눔기록부_샘플.csv" download><code>sheets/수업나눔기록부_샘플.csv</code></a> — 구글 시트로 가져와 쓰는 가상 데이터 템플릿 (누르면 내려받기)</li>
-    <li><a href="https://github.com/jpparkcap89/master13/tree/main/apps-script"><code>apps-script/Code.gs</code> · <code>appsscript.json</code></a> — 위 완성 코드 (clasp로 그대로 올릴 수 있음)</li>
-    <li><a href="https://github.com/jpparkcap89/master13/blob/main/apps-script/Api.gs"><code>apps-script/Api.gs</code></a> — 시트를 DB로 쓰는 웹 앱 API (기록부 앱이 호출)</li>
-    <li><a href="https://github.com/jpparkcap89/master13/blob/main/docs/prompts.md"><code>docs/prompts.md</code></a> — 프롬프트 모음 원문</li>
-    <li><a href="https://github.com/jpparkcap89/master13/blob/main/docs/github-clasp.md"><code>docs/github-clasp.md</code></a> — 3단계 GitHub·clasp 연결 안내</li>
-  </ul>
-</section>
-</section>
-</main>
 
-<footer>© 2026 JP Park · AI·디지털 미래교육 · 13기 수석교사 연수 자료<br>UI 요소: Lucian UX/UI Prompt #039 · #008 · #014 · #044 · #435 (MIT)</footer>
+<section class="sec" id="resources">
+  <p class="eyebrow">RESOURCES</p>
+  <h2 class="title">활동 자료</h2>
+  <p class="sub">함께 쓰는 링크와 연수 자료입니다.</p>
+  <div class="res" id="resGrid">
+    <a class="r featured" href="lab/"><span class="ri" aria-hidden="true">🧪</span><div><b>바이브 코딩 실습</b><span>구글 시트 → 앱스 스크립트 → GitHub, 단계별 실습과 기록부 앱</span></div></a>
+  </div>
+</section>
+
+<footer class="site">© 2026 <span id="footName">경기 초등 수석 13기</span> · 함께 연구하고 실천합니다 <span id="contactLine"></span></footer>
 </div>
 
-<div class="ux u435" aria-label="알림"><section class="u435-rg" aria-live="polite"></section></div>
-<script>
-{
-  /* ── 데이터 ── */
-  const STEPS = [
-    [['📊','템플릿 사본 만들기','제공된 기록부 시트를 내 드라이브로 복사합니다','5분','linear-gradient(140deg,#3b63f6,#38bdf8)'],
-     ['📐','구조 확인하기','한 행 한 건, 머리글은 1행, 병합 셀 없이','3분','linear-gradient(140deg,#38bdf8,#7fd8c9)'],
-     ['💬','AI에게 수식 묻기','“미제출자만 모아 줘” → FILTER 수식 받기','7분','linear-gradient(140deg,#ffcf70,#f59e0b)'],
-     ['🔁','한 번 더 묻기','유형별 건수 요약(QUERY), 조건부 서식','5분','linear-gradient(140deg,#ff9fb5,#f59e0b)']],
-    [['🧰','Apps Script 열기','시트 메뉴 확장 프로그램 → Apps Script','2분','linear-gradient(140deg,#3b63f6,#8e9cff)'],
-     ['🗣️','원하는 것 설명하기','메뉴 + 미제출자 안내 메일 프롬프트 복사','5분','linear-gradient(140deg,#38bdf8,#3b63f6)'],
-     ['▶️','붙여넣고 실행하기','저장 → 새로고침 → 메뉴 실행 → 권한 승인','10분','linear-gradient(140deg,#7fd8c9,#2bb39a)'],
-     ['🛡️','안전하게 시험하기','이메일을 내 주소로 바꾼 사본에서만','상시','linear-gradient(140deg,#ffcf70,#ff9fb5)']],
-    [['🐙','GitHub 계정·저장소','연구회나 학교 단위 저장소 하나 만들기','5분','linear-gradient(140deg,#24324a,#3b63f6)'],
-     ['⌨️','clasp 설치·로그인','npm install -g @google/clasp → clasp login','5분','linear-gradient(140deg,#3b63f6,#38bdf8)'],
-     ['📥','코드 내려받기','clasp clone 스크립트ID → git push','5분','linear-gradient(140deg,#38bdf8,#7fd8c9)'],
-     ['🤖','AI 코딩 도구 연결','저장소에서 직접 고치고 기록 남기기','선택','linear-gradient(140deg,#f59e0b,#ff9fb5)']]
-  ];
-  const PROMPTS = [
-    ['미제출자 모으기 수식','STEP 1 · 시트','A열은 날짜, B열은 교사, E열은 보고서 제출 여부야. E열이 ‘미제출’인 교사 이름만 다른 곳에 자동으로 모아 주는 구글 시트 수식을 알려 줘.'],
-    ['유형별 건수 요약','STEP 1 · 시트','D열 ‘유형’별로 몇 건인지 요약한 표를 만들어 주는 QUERY 수식을 알려 줘. 머리글은 1행에 있어.'],
-    ['미제출 행 강조','STEP 1 · 시트','E열 값이 ‘미제출’인 행 전체를 연한 빨간색으로 칠하는 조건부 서식 설정 방법을 단계별로 알려 줘.'],
-    ['메뉴 + 안내 메일','STEP 2 · 스크립트','구글 시트에 ‘수석교사 도구’ 메뉴를 만들어 줘. 메뉴를 누르면 ‘기록부’ 시트에서 E열이 ‘미제출’이고 G열이 비어 있는 행을 찾아 F열 이메일로 B열 이름을 넣은 안내 메일을 보내고, G열에 보낸 날짜를 적어 줘. 보내기 전에 몇 명에게 보내는지 확인 창을 띄워 줘.'],
-    ['보고서 문서 만들기','STEP 2 · 스크립트','‘기록부’ 시트를 읽어서 D열 유형별 건수 표와 C열 교과별 목록을 담은 구글 문서 보고서를 만드는 앱스 스크립트를 작성해 줘. 제목은 ‘2027학년도 1학기 수업 나눔 결과’로 하고, 다 만들면 문서 링크를 창으로 보여 줘.'],
-    ['오류가 났을 때','STEP 2 · 스크립트','앱스 스크립트를 실행했더니 아래 오류가 났어. 내 시트 이름은 ‘기록부’이고 열 구성은 A 날짜, B 교사, C 교과, D 유형, E 보고서, F 이메일, G 안내발송일이야. 원인과 고친 전체 코드를 알려 줘.\n\n[오류 메시지를 여기에 붙여 넣기]'],
-    ['코드 설명 듣기','STEP 2 · 스크립트','아래 앱스 스크립트 코드가 무슨 일을 하는지, 교사가 이해할 수 있게 줄마다 쉬운 말로 설명해 줘.\n\n[코드를 여기에 붙여 넣기]'],
-    ['clasp 시작하기','STEP 3 · GitHub','나는 구글 시트에 붙은 앱스 스크립트를 GitHub로 관리하고 싶어. clasp를 설치하고, 내 스크립트를 내려받아 GitHub 저장소에 올리는 과정을 처음 하는 사람 기준으로 단계별로 알려 줘. 내 컴퓨터는 [Windows / Mac]이야.']
-  ];
-  const CHECKS = [
-    ['템플릿 시트 사본 만들기','STEP 1','var(--ux-accent)'],
-    ['FILTER 수식으로 미제출자 모으기','STEP 1','var(--ux-accent)'],
-    ['Apps Script 편집기 열기','STEP 2','var(--ux-mint)'],
-    ['테스트 이메일을 내 주소로 바꾸기','안전','var(--ux-danger)'],
-    ['메뉴에서 안내 메일 실행하기','STEP 2','var(--ux-mint)'],
-    ['보고서 문서 만들어 보기','STEP 2','var(--ux-mint)']
-  ];
-  const FAQ = [
-    ['“확인되지 않은 앱” 경고가 떠요','내가 직접 만든 스크립트라서 나오는 정상 경고입니다. ‘고급’ → ‘(안전하지 않음)으로 이동’을 눌러 진행하되, 요청 권한이 설명한 기능(시트·메일·문서)과 맞는지 꼭 확인하세요.','https://developers.google.com/apps-script/guides/services/authorization','권한 안내 보기'],
-    ['메일은 하루에 몇 통까지 보낼 수 있나요?','계정 종류마다 하루 발송 한도가 다릅니다. 일반 계정은 적고 Google Workspace 계정은 더 많습니다. 대량 발송 전에 한도를 확인하세요.','https://developers.google.com/apps-script/guides/services/quotas','할당량 표 보기'],
-    ['학교 계정에서 메뉴가 안 보여요','시트를 새로고침해야 onOpen 메뉴가 생깁니다. 그래도 안 되면 학교(교육청) 관리자 정책으로 Apps Script가 막혀 있을 수 있으니 관리자에게 문의하세요.','https://support.google.com/a/answer/9086453','관리자 설정 안내'],
-    ['학생·교사 실명 데이터를 AI에 넣어도 되나요?','넣지 마세요. AI에는 “A열 이름, F열 이메일” 같은 열 구조와 가상 예시만 알려 주면 충분합니다. 소속 교육청의 생성형 AI 활용 지침도 함께 확인하세요.','#prompts','프롬프트 예시 보기'],
-    ['clasp 로그인 후 push가 안 돼요','script.google.com 사용자 설정에서 ‘Google Apps Script API’를 켜야 합니다. 켠 뒤 몇 분 지나 다시 시도하세요.','https://script.google.com/home/usersettings','사용자 설정 열기']
-  ];
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const COPY_SVG = '<svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+<dialog id="loginDlg" aria-labelledby="loginTitle">
+  <form class="dlg" id="loginForm" method="dialog">
+    <h3 id="loginTitle">🔐 13기 로그인</h3>
+    <p>13기 비밀번호를 입력하면 연락처를 보고 본인 정보를 고칠 수 있습니다. 이 탭을 닫으면 로그아웃됩니다.</p>
+    <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <div class="row"><button class="btn" type="button" id="loginCancel">취소</button><button class="btn primary" type="submit" id="loginBtn">로그인</button></div>
+  </form>
+</dialog>
 
-  /* ── 프롬프트 카드 렌더 (Lucian #008 복사 버튼) ── */
-  document.getElementById('promptList').innerHTML = PROMPTS.map((p, i) =>
-    '<div class="glass pcard"><h3>' + esc(p[0]) + '</h3><p class="lvl">' + esc(p[1]) + '</p>' +
-    '<div class="ux u008"><div class="u008-box"><div class="u008-code" id="pr' + i + '">' + esc(p[2]).replace(/\n/g, '<br>') + '</div>' +
-    '<button class="u008-btn" type="button" aria-label="' + esc(p[0]) + ' 프롬프트 복사">' + COPY_SVG + '</button>' +
-    '<span class="u008-tip" role="status"></span></div></div></div>').join('');
+<dialog id="editDlg" aria-labelledby="editTitle">
+  <form class="dlg" id="editForm" method="dialog">
+    <h3 id="editTitle">정보 수정</h3>
+    <div class="grid2">
+      <label>학교<input name="school" maxlength="120"></label>
+      <label>사이트<input name="site" maxlength="300" placeholder="https://"></label>
+      <label>전문 분야 1<input name="skill1" maxlength="120"></label>
+      <label>전문 분야 2<input name="skill2" maxlength="120"></label>
+      <label>메일<input name="mail" type="email" maxlength="120"></label>
+      <label>개인 전화<input name="phonePrivate" maxlength="40" inputmode="tel"></label>
+      <label>업무 전화<input name="phoneWork" maxlength="40" inputmode="tel"></label>
+      <label>사진 주소<input name="photo" maxlength="500" placeholder="https://"></label>
+    </div>
+    <p class="err" id="editErr" role="alert"></p>
+    <div class="row"><button class="btn" type="button" id="editCancel">취소</button><button class="btn primary" type="submit" id="editBtn">저장</button></div>
+  </form>
+</dialog>
 
-  /* Lucian #008: 실제 클립보드에 쓰고, 막힌 환경에서도 화면 반응은 똑같이 보여 줍니다 */
-  function wireCopy(root, getText) {
-    const btn = root.querySelector('.u008-btn'), tip = root.querySelector('.u008-tip');
-    let t = 0;
-    tip.textContent = '';
-    btn.addEventListener('click', () => {
-      let ok = true;
-      try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(getText()).catch(() => { tip.textContent = '직접 선택해 복사해 주세요'; }); else ok = false; } catch (e) { ok = false; }
-      clearTimeout(t);
-      root.classList.remove('is-copied'); void root.offsetWidth; root.classList.add('is-copied');
-      tip.textContent = ok ? '복사됨' : '직접 선택해 복사해 주세요';
-      t = setTimeout(() => { if (root.isConnected) { root.classList.remove('is-copied'); tip.textContent = ''; } }, 1800);
-    });
-  }
-  document.querySelectorAll('#promptList .u008').forEach((r, i) => wireCopy(r, () => PROMPTS[i][2]));
-  wireCopy(document.getElementById('codeCopy'), () => (document.getElementById('apiText').hidden ? document.getElementById('codeText') : document.getElementById('apiText')).textContent);
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  /* ── Lucian #039 단계 탭 ── */
-  (function () {
-    const root = document.querySelector('.u039');
-    const tabs = Array.from(root.querySelectorAll('.u039-tab'));
-    const pill = root.querySelector('.u039-pill'), panel = root.querySelector('.u039-panel');
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur = 0, list = null;
-    function movePill(animate) {
-      const t = tabs[cur];
-      if (!animate) pill.style.transition = 'none';
-      pill.style.setProperty('--x', t.offsetLeft + 'px');
-      pill.style.setProperty('--w', t.offsetWidth + 'px');
-      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
-    }
-    function make(i) {
-      const ul = document.createElement('ul');
-      ul.className = 'u039-list';
-      ul.innerHTML = STEPS[i].map((r, k) =>
-        '<li class="u039-row" style="transition-delay:' + (k * 45) + 'ms"><span class="u039-art" style="--g:' + r[4] + '" aria-hidden="true">' + r[0] + '</span><span><b>' + esc(r[1]) +
-        (i === 2 && k === 0 ? '<span class="u039-badge">선택</span>' : '') + '</b><small>' + esc(r[2]) + '</small></span><em>' + esc(r[3]) + '</em></li>').join('');
-      return ul;
-    }
-    function fit() { if (list) panel.style.setProperty('--h', list.scrollHeight + 'px'); }
-    function select(i, focus) {
-      if (i === cur && list) return;
-      const dir = i > cur ? 1 : -1;
-      cur = i;
-      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-      if (focus) tabs[i].focus();
-      movePill(true);
-      const next = make(i), old = list;
-      list = next;
-      if (!old || rm) { if (old) old.remove(); panel.appendChild(next); fit(); return; }
-      Array.from(next.children).forEach(r => { r.style.transform = 'translateX(' + (dir * 70) + '%)'; r.style.opacity = '0'; });
-      panel.appendChild(next); fit();
-      void next.offsetWidth;
-      Array.from(next.children).forEach(r => { r.style.transform = ''; r.style.opacity = ''; });
-      Array.from(old.children).forEach(r => { r.style.transform = 'translateX(' + (-dir * 60) + '%)'; r.style.opacity = '0'; });
-      setTimeout(() => old.remove(), 700);
-    }
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i));
-      t.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, true); }
-      });
-    });
-    const uid = 'u039-' + Math.random().toString(36).slice(2, 7);
-    panel.id = uid;
-    tabs.forEach(t => t.setAttribute('aria-controls', uid));
-    list = make(0); panel.appendChild(list); fit();
-    tabs.forEach((t, k) => { t.tabIndex = k === 0 ? 0 : -1; });
-    movePill(false);
-    const ro = new ResizeObserver(() => { movePill(false); fit(); });
-    ro.observe(root);
-  })();
-
-  /* ── Lucian #014 체크리스트 (브라우저에 기억) ── */
-  (function () {
-    const root = document.querySelector('.u014');
-    const KEY = 'vibe-lab-checks';
-    let saved = [];
-    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
-    document.getElementById('checkList').innerHTML = CHECKS.map((c, i) =>
-      '<li><label class="u014-row"><input class="u014-in" type="checkbox"' + (saved[i] ? ' checked' : '') + '><span class="u014-box" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M7.5 13.5l3.8 3.8 7.4-8"/></svg></span><span class="u014-t">' + esc(c[0]) + '</span><span class="u014-tag" style="--k:' + c[2] + '">' + esc(c[1]) + '</span></label></li>').join('');
-    const ins = Array.from(root.querySelectorAll('.u014-in'));
-    const num = root.querySelector('.u014-num');
-    function update() {
-      const n = ins.filter(i => i.checked).length;
-      root.style.setProperty('--p', (n / ins.length).toFixed(3));
-      num.textContent = n + '/' + ins.length;
-      root.classList.toggle('is-all', n === ins.length);
-      try { localStorage.setItem(KEY, JSON.stringify(ins.map(i => i.checked))); } catch (e) {}
-    }
-    ins.forEach(i => i.addEventListener('change', update));
-    update();
-  })();
-
-  /* ── Lucian #044 FAQ 아코디언 ── */
-  (function () {
-    const root = document.getElementById('faq');
-    root.innerHTML = FAQ.map((f, i) =>
-      '<div class="u044-it' + (i === 0 ? ' open' : '') + '"><button class="u044-q" type="button" aria-expanded="' + (i === 0) + '"><span class="u044-n">' + String(i + 1).padStart(2, '0') + '</span><span class="u044-t">' + esc(f[0]) + '</span><span class="u044-pm" aria-hidden="true"></span></button>' +
-      '<div class="u044-body" role="region"><div><div class="u044-a"><p>' + esc(f[1]) + '</p><a href="' + esc(f[2]) + '"' + (f[2].charAt(0) === '#' ? '' : ' target="_blank" rel="noopener"') + '>' + esc(f[3]) + ' <i aria-hidden="true">→</i></a></div></div></div></div>').join('');
-    const items = Array.from(root.querySelectorAll('.u044-it'));
-    const qs = items.map(it => it.querySelector('.u044-q'));
-    const uid = 'u044-' + Math.random().toString(36).slice(2, 7);
-    items.forEach((it, i) => {
-      const q = qs[i], body = it.querySelector('.u044-body');
-      q.id = uid + '-q' + i; body.id = uid + '-a' + i;
-      q.setAttribute('aria-controls', body.id); body.setAttribute('aria-labelledby', q.id);
-    });
-    function set(it, open) {
-      it.classList.toggle('open', open);
-      it.querySelector('.u044-q').setAttribute('aria-expanded', String(open));
-      it.querySelector('.u044-a a').tabIndex = open ? 0 : -1;
-    }
-    items.forEach((it, i) => {
-      set(it, it.classList.contains('open'));
-      qs[i].addEventListener('click', () => {
-        const willOpen = !it.classList.contains('open');
-        items.forEach(o => { if (o !== it) set(o, false); });
-        set(it, willOpen);
-      });
-      qs[i].addEventListener('keydown', e => {
-        const n = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? qs.length - 1 : -2;
-        if (n === -2) return;
-        e.preventDefault();
-        qs[(n + qs.length) % qs.length].focus();
-      });
-    });
-  })();
-
-  /* ── 코드 파일 전환 ── */
-  (function () {
-    const DESC = {
-      gs: '시트에서 <strong>확장 프로그램 → Apps Script</strong>를 열고 붙여 넣은 뒤 저장하세요. 메뉴 추가 · 미제출자 안내 메일 · 결과 보고서 생성.',
-      api: '같은 프로젝트에 <strong>새 파일 Api.gs</strong>로 붙여 넣고 <strong>setup</strong>을 한 번 실행한 뒤, 배포 관리에서 <strong>새 버전으로 배포</strong>하세요. 기록부 앱이 이 API를 호출합니다.'
-    };
-    const btns = document.querySelectorAll('.code-tabs button');
-    btns.forEach(b => b.addEventListener('click', () => {
-      btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      document.getElementById('codeText').hidden = b.dataset.file !== 'gs';
-      document.getElementById('apiText').hidden = b.dataset.file !== 'api';
-      document.getElementById('codeDesc').innerHTML = DESC[b.dataset.file];
-    }));
-  })();
-
-  /* ── 다크 모드 버튼 (이 브라우저에 기억) ── */
-  (function () {
-    const html = document.documentElement, btn = document.getElementById('themeBtn'), KEY = 'vibe-theme';
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    let saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
-    function apply(t) {
-      if (t) html.dataset.theme = t; else delete html.dataset.theme;
-      const dark = (html.dataset.theme || (mq.matches ? 'dark' : 'light')) === 'dark';
-      html.classList.toggle('is-dark', dark);
-      btn.setAttribute('aria-label', dark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기');
-    }
-    apply(saved);
-    mq.addEventListener('change', () => apply(html.dataset.theme || null));
-    btn.addEventListener('click', () => {
-      const next = html.classList.contains('is-dark') ? 'light' : 'dark';
-      try { localStorage.setItem(KEY, next); } catch (e) {}
-      apply(next);
-    });
-  })();
-
-  /* ── 상단 메뉴 + 패널 전환 (Lucian #039 방식: 알약은 늘어났다 줄어들며 옮겨 가고, 내용은 이동한 방향에서 들어옵니다) ── */
-  (function () {
-    const tabs = Array.from(document.querySelectorAll('.nv-tab'));
-    const names = tabs.map(t => t.dataset.tab);
-    const pill = document.querySelector('.nv-pill'), nv = document.querySelector('.nv');
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur = -1, stretchT = 0;
-    function place(t, animate) {
-      if (!animate) pill.style.transition = 'none';
-      pill.style.setProperty('--x', t.offsetLeft + 'px');
-      pill.style.setProperty('--w', t.offsetWidth + 'px');
-      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
-    }
-    function movePill(from, to) {
-      clearTimeout(stretchT);
-      pill.classList.remove('is-stretch');
-      if (!from || rm) { place(to, !!from); return; }
-      // 1) 가는 쪽으로 먼저 늘어나고  2) 뒤따라 줄어들며 도착합니다
-      const a = from.offsetLeft, aw = from.offsetWidth, b = to.offsetLeft, bw = to.offsetWidth;
-      const left = Math.min(a, b), right = Math.max(a + aw, b + bw);
-      pill.classList.add('is-stretch');
-      pill.style.setProperty('--x', (b > a ? a : left) + 'px');
-      pill.style.setProperty('--w', (b > a ? right - a : a + aw - left) + 'px');
-      stretchT = setTimeout(() => { pill.classList.remove('is-stretch'); place(to, true); }, 200);
-    }
-    function select(i, opts) {
-      opts = opts || {};
-      if (i === cur) return;
-      const dir = cur < 0 ? 0 : (i > cur ? 1 : -1);
-      const prevTab = cur >= 0 ? tabs[cur] : null;
-      const oldP = cur >= 0 ? document.getElementById('p-' + names[cur]) : null;
-      const newP = document.getElementById('p-' + names[i]);
-      cur = i;
-      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-      if (opts.focus) tabs[i].focus();
-      movePill(prevTab, tabs[i]);
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: rm ? 'auto' : 'smooth' });
-      newP.hidden = false;
-      if (oldP && oldP !== newP) {
-        if (rm || !dir || !newP.animate) oldP.hidden = true;
-        else {
-          oldP.style.pointerEvents = 'none';
-          oldP.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 56) + 'px)' }], { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' })
-            .onfinish = () => { oldP.hidden = true; oldP.style.pointerEvents = ''; oldP.getAnimations().forEach(a => a.cancel()); };
-          newP.animate([{ opacity: 0, transform: 'translateX(' + (dir * 72) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 60, fill: 'backwards' });
-        }
-      }
-      if (!opts.fromHash && location.hash !== '#' + names[i]) history.pushState(null, '', '#' + names[i]);
-      const top = document.querySelector('.wrap').offsetTop;
-      if (dir && window.scrollY > top) window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
-      window.dispatchEvent(new CustomEvent('panelshow', { detail: names[i] }));
-    }
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i));
-      t.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, { focus: true }); }
-        else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); select(e.key === 'Home' ? 0 : tabs.length - 1, { focus: true }); }
-      });
-    });
-    document.querySelectorAll('[data-go]').forEach(c => c.addEventListener('click', () => select(names.indexOf(c.dataset.go))));
-    function fromHash() {
-      const h = location.hash.slice(1);
-      const i = names.indexOf(h);
-      if (i >= 0) select(i, { fromHash: true });
-      else if (h && document.getElementById(h)) {   // 예전 주소(#prompts 등 섹션 id)도 해당 메뉴로
-        const p = document.getElementById(h).closest('.panel');
-        if (p) select(names.indexOf(p.id.slice(2)), { fromHash: true });
-      } else if (cur < 0) select(0, { fromHash: true });
-    }
-    window.addEventListener('hashchange', fromHash);
-    window.addEventListener('popstate', fromHash);
-    fromHash();
-    if (cur < 0) select(0, { fromHash: true });
-    const ro = new ResizeObserver(() => { if (cur >= 0) place(tabs[cur], false); });
-    ro.observe(nv);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur >= 0) place(tabs[cur], false); });
-  })();
-
-}
-</script>
 <script>
 {
   const API = 'https://script.google.com/macros/s/AKfycbyOVOE6zSG0uWJO2HzCTIBZK-YhLAPkq_bFzgbMl5hBCMQEgOxOD-0w3RKOMw7l2XOq/exec';
-  const TYPES = ['수업 공개', '컨설팅', '협의회', '기타'];
-  const CODE_KEY = 'vibe-db-code';
+  const PW_KEY = 'gg13-pw';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let rows = [], filter = 'all';
+  const safeUrl = u => { u = String(u || '').trim(); if (/^www\./i.test(u)) u = 'https://' + u; return /^https?:\/\//i.test(u) ? u : ''; };
+  let members = [], full = null, role = '', pw = '';
+  try { pw = sessionStorage.getItem(PW_KEY) || ''; } catch (e) {}
 
-  /* ── Lucian #435 토스트 (간소화) ── */
-  const toast = (() => {
-    const rg = document.querySelector('.u435-rg');
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const H = 56, GAP = 8, LIFE = 4200, MAX = 3;
-    let list = [], open = false;
-    function layout() {
-      const live = list.filter(t => !t.gone), n = live.length;
-      live.forEach((t, k) => {
-        const i = n - 1 - k;
-        t.el.style.setProperty('--y', (open ? -i * (H + GAP) : -i * 11) + 'px');
-        t.el.style.setProperty('--s', (open ? 1 : 1 - i * 0.055).toFixed(3));
-        t.el.style.setProperty('--o', i < MAX ? 1 : 0);
-        t.el.style.zIndex = String(20 - i);
-        t.el.classList.toggle('is-back', !open && i > 0);
-      });
-      rg.style.height = (open && n > 1 ? n * H + (n - 1) * GAP : H + 20) + 'px';
-    }
-    function dismiss(t, dir) {
-      if (t.gone) return;
-      t.gone = true; clearTimeout(t.tm); layout();
-      const done = () => { t.el.remove(); list = list.filter(x => x !== t); };
-      if (rm || !t.el.animate) return done();
-      const y = t.el.style.getPropertyValue('--y') || '0px';
-      t.el.animate(dir
-        ? [{ transform: 'translate3d(' + (t.dx || 0) + 'px,' + y + ',0)', opacity: 1 }, { transform: 'translate3d(' + dir * 380 + 'px,' + y + ',0) rotate(' + dir * 6 + 'deg)', opacity: 0 }]
-        : [{ opacity: 1 }, { transform: 'translate3d(0,calc(' + y + ' + 14px),0) scale(.94)', opacity: 0 }],
-        { duration: dir ? 240 : 260, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = done;
-    }
-    function show(msg, isErr) {
-      const el = document.createElement('div');
-      el.className = 'u435-t' + (isErr ? ' is-err' : '');
-      el.setAttribute('role', isErr ? 'alert' : 'status');
-      el.innerHTML = '<span class="u435-ic" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24">' + (isErr ? '<path d="M12 7v6M12 17h.01"/>' : '<path d="m6 12.5 4 4 8-9"/>') + '</svg></span></span><span class="u435-tx"><b></b></span><button type="button" class="u435-x" aria-label="알림 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="u435-pb" aria-hidden="true"><i style="animation-duration:' + LIFE + 'ms"></i></span>';
-      el.querySelector('b').textContent = msg;
-      el.title = msg;
-      const t = { el, left: LIFE, t0: Date.now() };
-      el.querySelector('.u435-x').addEventListener('click', () => dismiss(t));
-      let on = false, x0 = 0;
-      el.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('button')) return; on = true; x0 = e.clientX; t.dx = 0; el.classList.add('is-drag'); try { el.setPointerCapture(e.pointerId); } catch (er) {} });
-      el.addEventListener('pointermove', e => { if (!on) return; t.dx = e.clientX - x0; el.style.setProperty('--x', t.dx + 'px'); });
-      const end = () => { if (!on) return; on = false; if (Math.abs(t.dx) > 80) return dismiss(t, t.dx > 0 ? 1 : -1); el.classList.remove('is-drag'); el.style.setProperty('--x', '0px'); };
-      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-      list.push(t);
-      if (!rm) { el.classList.add('is-in'); el.style.setProperty('--y', '84px'); el.style.setProperty('--o', '0'); el.style.transition = 'none'; rg.appendChild(el); void el.offsetWidth; el.style.transition = ''; }
-      else rg.appendChild(el);
-      t.tm = setTimeout(() => dismiss(t), LIFE);
-      const live = list.filter(x => !x.gone);
-      if (live.length > MAX) dismiss(live[0]);
-      layout();
-    }
-    // 커서를 올리면 펼치고 시간을 멈춥니다
-    rg.addEventListener('pointerenter', () => { open = true; rg.classList.add('is-paused'); list.forEach(t => { if (!t.gone) { clearTimeout(t.tm); t.left = Math.max(600, t.left - (Date.now() - t.t0)); } }); layout(); });
-    rg.addEventListener('pointerleave', () => { open = false; rg.classList.remove('is-paused'); list.forEach(t => { if (!t.gone) { t.t0 = Date.now(); t.tm = setTimeout(() => dismiss(t), t.left); } }); layout(); });
-    return show;
-  })();
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600); }
 
-  /* ── API ── */
-  async function apiGet() {
-    const res = await fetch(API + '?action=list', { cache: 'no-store' });
+  async function call(method, body) {
+    const res = method === 'GET'
+      ? await fetch(API + '?action=site', { cache: 'no-store' })
+      : await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
     const text = await res.text();
-    let data;
-    try { data = JSON.parse(text); } catch (e) { throw new Error('NOT_JSON'); }
-    if (!data.ok) throw new Error(data.error || '불러오기에 실패했습니다.');
-    return data.rows || [];
-  }
-  async function apiPost(body) {
-    body.code = $('editCode').value.trim();
-    if (!body.code) throw new Error('먼저 편집 코드를 입력해 주세요.');
-    // text/plain으로 보내야 브라우저의 사전 요청(CORS) 없이 Apps Script에 닿습니다
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-    const text = await res.text();
-    let data;
-    try { data = JSON.parse(text); } catch (e) { throw new Error('웹 앱 응답을 읽지 못했습니다. 새 코드로 다시 배포했는지 확인해 주세요.'); }
-    if (!data.ok) throw new Error(data.error || '저장에 실패했습니다.');
-    return data;
+    let d; try { d = JSON.parse(text); } catch (e) { throw new Error('서버 응답을 읽지 못했습니다.'); }
+    if (!d.ok) throw new Error(d.error || '요청을 처리하지 못했습니다.');
+    return d;
   }
 
-  function setConn(kind, msg) {
-    $('conn').innerHTML = '<span class="dot' + (kind ? ' ' + kind : '') + '" aria-hidden="true"></span>' + esc(msg);
+  /* ── 그리기 ── */
+  function renderMembers() {
+    const q = $('q').value.trim().toLowerCase();
+    const src = full || members;
+    const list = src.filter(m => !q || [m.name, m.school, m.skill1, m.skill2].join(' ').toLowerCase().includes(q));
+    $('memberSub').textContent = '경기도 초등수석교사 13기 선생님 ' + src.length + '분을 소개합니다.';
+    $('lockBar').hidden = !!full;
+    $('gear').classList.toggle('on', !!full);
+    $('gear').setAttribute('aria-label', full ? '로그아웃' : '로그인');
+    if (!list.length) { $('memberGrid').innerHTML = '<div class="state">' + (src.length ? '검색 결과가 없습니다.' : '등록된 멤버가 없습니다.') + '</div>'; return; }
+    $('memberGrid').innerHTML = list.map(m => {
+      const photo = safeUrl(m.photo);
+      const site = safeUrl(m.site);
+      const pic = photo ? '<img class="ph" src="' + esc(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="' + esc(m.name.charAt(0)) + '">' : '<span class="ph ini" aria-hidden="true">' + esc(m.name.charAt(0)) + '</span>';
+      const chips = [m.skill1, m.skill2].filter(Boolean).map(s => '<span class="chip">' + esc(s) + '</span>').join('');
+      const contact = full ? '<div class="contact">' +
+        (m.mail ? '<span><i>메일</i><a href="mailto:' + esc(m.mail) + '">' + esc(m.mail) + '</a></span>' : '') +
+        (m.phonePrivate ? '<span><i>휴대폰</i><a href="tel:' + esc(m.phonePrivate.replace(/[^0-9+]/g, '')) + '">' + esc(m.phonePrivate) + '</a></span>' : '') +
+        (m.phoneWork ? '<span><i>업무</i><a href="tel:' + esc(m.phoneWork.replace(/[^0-9+]/g, '')) + '">' + esc(m.phoneWork) + '</a></span>' : '') + '</div>' : '';
+      return '<article class="m">' + (full ? '<button class="edit" type="button" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 정보 수정">수정</button>' : '') +
+        '<div class="m-top">' + pic + '<div><b>' + esc(m.name) + '</b><span class="sch">' + esc(m.school) + '</span></div></div>' +
+        (chips ? '<div class="chips">' + chips + '</div>' : '') +
+        (site ? '<a class="site" href="' + esc(site) + '" target="_blank" rel="noopener">🔗 ' + esc(m.site) + '</a>' : '') + contact + '</article>';
+    }).join('');
+    $('memberGrid').querySelectorAll('img.ph').forEach(img => img.addEventListener('error', () => {
+      const sp = document.createElement('span'); sp.className = 'ph ini'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = img.dataset.ini; img.replaceWith(sp);
+    }, { once: true }));
   }
 
-  /* ── 화면 그리기 ── */
-  function render() {
-    const q = $('q').value.trim().toLowerCase(), ft = $('fType').value;
-    const view = rows.filter(r => (filter === 'all' || r.status === filter) && (!ft || r.type === ft) && (!q || (r.teacher + ' ' + r.subject).toLowerCase().includes(q)))
-      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
-    $('rows').innerHTML = view.map(r =>
-      '<tr><td class="num" data-l="날짜">' + esc(r.date) + '</td><td data-l="교사">' + esc(r.teacher) + '</td><td data-l="교과">' + esc(r.subject) + '</td>' +
-      '<td data-l="유형"><span class="type">' + esc(r.type) + '</span></td>' +
-      '<td data-l="보고서"><button type="button" class="st ' + (r.status === '제출' ? 'ok' : 'no') + '" data-id="' + esc(r.id) + '" aria-label="' + esc(r.teacher) + ' 보고서 ' + esc(r.status || '미제출') + ', 눌러서 바꾸기">' + (r.status === '제출' ? '✓ 제출' : '○ 미제출') + '</button></td>' +
-      '<td class="num" data-l="안내 발송">' + (r.sentAt ? esc(r.sentAt) : '—') + '</td></tr>').join('');
-    const st = $('state');
-    if (!rows.length) { st.hidden = false; st.innerHTML = '<b>아직 기록이 없습니다</b>오른쪽에서 첫 기록을 등록해 보세요.'; }
-    else if (!view.length) { st.hidden = false; st.innerHTML = '<b>조건에 맞는 기록이 없습니다</b>필터나 검색어를 바꿔 보세요.'; }
-    else st.hidden = true;
-    const ok = rows.filter(r => r.status === '제출').length;
-    $('sAll').textContent = rows.length;
-    $('sOk').textContent = ok;
-    $('sNo').textContent = rows.length - ok;
-    $('sBar').style.width = rows.length ? Math.round(ok / rows.length * 100) + '%' : '0%';
+  function renderSite(d) {
+    $('appName').textContent = d.appName; $('footName').textContent = d.appName;
+    document.title = d.appName;
+    $('notices').innerHTML = d.notices.length ? d.notices.map(n => '<li>' + esc(n) + '</li>').join('') : '<li>등록된 공지가 없습니다.</li>';
+    const links = d.links.map(l => ({ name: l.name, url: safeUrl(l.url) })).filter(l => l.url);
+    // 히어로 버튼: 시트의 링크(예: Zoom 예약)를 실습 버튼 앞에 넣습니다
+    const lab = $('actions').querySelector('.primary');
+    $('actions').querySelectorAll('.lk').forEach(a => a.remove());
+    links.forEach(l => { const a = document.createElement('a'); a.className = 'btn lk'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = esc(l.name) + ' <span class="ar" aria-hidden="true">↗</span>'; $('actions').insertBefore(a, lab); });
+    const grid = $('resGrid');
+    grid.querySelectorAll('.lk').forEach(a => a.remove());
+    links.forEach(l => grid.insertAdjacentHTML('beforeend', '<a class="r lk" href="' + esc(l.url) + '" target="_blank" rel="noopener"><span class="ri" aria-hidden="true">' + (/zoom/i.test(l.name) ? '🎥' : '🔗') + '</span><div><b>' + esc(l.name) + '</b><span>새 창에서 열립니다</span></div></a>'));
+    const c = safeUrl(d.contacts);
+    $('contactLine').innerHTML = c ? '· <a href="' + esc(c) + '" target="_blank" rel="noopener">' + esc(c.replace(/^https?:\/\//, '')) + '</a>' : '';
+    members = d.members;
   }
 
-  async function load(quiet) {
-    $('reload').disabled = true;
+  async function load() {
+    try { renderSite(await call('GET')); renderMembers(); }
+    catch (e) {
+      $('notices').innerHTML = '<li>공지를 불러오지 못했습니다.</li>';
+      $('memberGrid').innerHTML = '<div class="state">멤버 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+    }
+    if (pw) login(pw, true);
+  }
+
+  /* ── 로그인 ── */
+  async function login(p, silent) {
     try {
-      rows = await apiGet();
-      setConn('on', '시트와 연결됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 기준');
-      render();
-      if (!quiet) toast('시트에서 ' + rows.length + '건을 불러왔습니다');
+      const d = await call('POST', { action: 'ggLogin', password: p });
+      full = d.members; role = d.role; pw = p;
+      try { sessionStorage.setItem(PW_KEY, p); } catch (e) {}
+      renderMembers();
+      if (!silent) toast(role === 'admin' ? '관리자로 로그인했습니다' : '로그인했습니다. 연락처가 보입니다');
+      return true;
     } catch (e) {
-      setConn('err', '시트에 연결하지 못했습니다');
-      $('rows').innerHTML = '';
-      const st = $('state'); st.hidden = false;
-      st.innerHTML = e.message === 'NOT_JSON'
-        ? '<b>웹 앱이 아직 새 API 코드로 배포되지 않은 것 같습니다</b><ol><li>시트에서 확장 프로그램 → Apps Script를 엽니다.</li><li>저장소의 <code>apps-script/Api.gs</code>를 새 파일로 붙여 넣고 <code>setup</code>을 한 번 실행합니다.</li><li>배포 → 배포 관리 → 기존 배포 수정 → 새 버전으로 배포합니다. (실행 계정: 나, 액세스: 모든 사용자)</li></ol>'
-        : '<b>불러오지 못했습니다</b>' + esc(e.message === 'Failed to fetch' ? '네트워크를 확인하고 새로고침해 주세요.' : e.message);
-    } finally { $('reload').disabled = false; }
+      if (silent) { try { sessionStorage.removeItem(PW_KEY); } catch (er) {} pw = ''; return false; }
+      throw e;
+    }
   }
-
-  /* ── 이벤트 ── */
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    filter = b.dataset.f;
-    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    render();
-  }));
-  $('fType').innerHTML = '<option value="">모든 유형</option>' + TYPES.map(t => '<option>' + t + '</option>').join('');
-  $('fTypeIn').innerHTML = TYPES.map(t => '<option>' + t + '</option>').join('');
-  $('fType').addEventListener('change', render);
-  $('q').addEventListener('input', render);
-  $('reload').addEventListener('click', () => load(false));
-
-  try { $('editCode').value = localStorage.getItem(CODE_KEY) || ''; } catch (e) {}
-  $('editCode').addEventListener('change', () => { try { localStorage.setItem(CODE_KEY, $('editCode').value.trim()); } catch (e) {} });
-  $('checkCode').addEventListener('click', async () => {
-    try { await apiPost({ action: 'check' }); try { localStorage.setItem(CODE_KEY, $('editCode').value.trim()); } catch (e) {} toast('편집 코드가 확인되었습니다'); }
-    catch (e) { toast(e.message, true); }
-  });
-
-  const d = new Date();
-  $('fDate').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-
-  $('addForm').addEventListener('submit', async e => {
+  function logout() { full = null; role = ''; pw = ''; try { sessionStorage.removeItem(PW_KEY); } catch (e) {} renderMembers(); toast('로그아웃했습니다'); }
+  function openLogin() { $('loginErr').textContent = ''; $('pw').value = ''; $('loginDlg').showModal(); $('pw').focus(); }
+  $('gear').addEventListener('click', () => full ? logout() : openLogin());
+  $('lockLogin').addEventListener('click', openLogin);
+  $('loginCancel').addEventListener('click', () => $('loginDlg').close());
+  $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const body = { action: 'add', date: $('fDate').value, teacher: $('fTeacher').value.trim(), subject: $('fSubject').value.trim(), type: $('fTypeIn').value, email: $('fEmail').value.trim() };
-    if (!body.date || !body.teacher || !body.subject) { toast('날짜, 교사, 교과를 입력해 주세요', true); return; }
-    $('addBtn').disabled = true; $('addBtn').textContent = '저장 중…';
-    try {
-      const r = await apiPost(body);
-      rows.push(r.row); render();
-      $('fTeacher').value = ''; $('fSubject').value = ''; $('fEmail').value = '';
-      toast(r.row.teacher + ' · ' + r.row.subject + ' 기록을 시트에 저장했습니다');
-    } catch (err) { toast(err.message === 'Failed to fetch' ? '네트워크 오류로 저장하지 못했습니다' : err.message, true); }
-    finally { $('addBtn').disabled = false; $('addBtn').textContent = '시트에 저장'; }
+    const p = $('pw').value.trim(); if (!p) return;
+    $('loginBtn').disabled = true;
+    try { await login(p); $('loginDlg').close(); }
+    catch (err) { $('loginErr').textContent = err.message === 'Failed to fetch' ? '네트워크 오류입니다. 다시 시도해 주세요.' : err.message; }
+    finally { $('loginBtn').disabled = false; }
   });
 
-  $('rows').addEventListener('click', async e => {
-    const b = e.target.closest('.st'); if (!b) return;
-    const r = rows.find(x => String(x.id) === b.dataset.id); if (!r) return;
-    const next = r.status === '제출' ? '미제출' : '제출';
-    b.disabled = true;
+  /* ── 정보 수정 ── */
+  let editId = null;
+  $('memberGrid').addEventListener('click', e => {
+    const b = e.target.closest('.edit'); if (!b || !full) return;
+    const m = full.find(x => String(x.id) === b.dataset.id); if (!m) return;
+    editId = m.id;
+    $('editTitle').textContent = m.name + ' 선생님 정보 수정';
+    const f = $('editForm');
+    ['school','site','skill1','skill2','mail','phonePrivate','phoneWork','photo'].forEach(k => { f.elements[k].value = m[k] || ''; });
+    $('editErr').textContent = '';
+    $('editDlg').showModal();
+  });
+  $('editCancel').addEventListener('click', () => $('editDlg').close());
+  $('editForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = $('editForm'), data = {};
+    ['school','site','skill1','skill2','mail','phonePrivate','phoneWork','photo'].forEach(k => { data[k] = f.elements[k].value.trim(); });
+    $('editBtn').disabled = true;
     try {
-      const res = await apiPost({ action: 'setStatus', id: r.id, status: next });
-      Object.assign(r, res.row); render();
-      toast(r.teacher + ' 보고서를 ‘' + next + '’로 바꿨습니다');
-    } catch (err) { b.disabled = false; toast(err.message === 'Failed to fetch' ? '네트워크 오류로 바꾸지 못했습니다' : err.message, true); }
+      const d = await call('POST', { action: 'ggUpdate', password: pw, id: editId, data });
+      const i = full.findIndex(x => x.id === editId); if (i >= 0) full[i] = d.member;
+      const j = members.findIndex(x => x.id === editId); if (j >= 0) Object.assign(members[j], { school: d.member.school, skill1: d.member.skill1, skill2: d.member.skill2, site: d.member.site, photo: d.member.photo });
+      renderMembers(); $('editDlg').close(); toast('저장했습니다. 시트에도 반영되었습니다');
+    } catch (err) { $('editErr').textContent = err.message === 'Failed to fetch' ? '네트워크 오류입니다. 다시 시도해 주세요.' : err.message; }
+    finally { $('editBtn').disabled = false; }
   });
 
-  let loaded = false;
-  window.addEventListener('panelshow', e => { if (e.detail === 'records' && !loaded) { loaded = true; load(true); } });
+  $('q').addEventListener('input', renderMembers);
+  load();
 }
 </script>
 </body>

@@ -2,9 +2,18 @@
 
 구글 시트 → 앱스 스크립트 → GitHub(선택)의 세 단계로, **원하는 것을 말로 설명해 업무 도구를 만드는 방법(바이브 코딩)**을 안내하는 연수 자료입니다.
 
+## 사이트 구성 (master.cap89.com)
+| 주소 | 내용 |
+|---|---|
+| `/` (`index.html`) | **경기 초등 수석 13기** 주 페이지. 소개 · 13기 멤버 · 활동 자료 · **실습**(→ `/lab/`) |
+| `/lab/` (`lab/index.html`) | 바이브 코딩 실습 페이지 (홈 · 단계 · 기록부 · 프롬프트 · 체크리스트 · 코드) |
+
+13기 주 페이지는 '13기 연수' 시트의 `Members`, `Links`, `Settings`, `notices` 탭을 `Api.gs`로 읽습니다.
+멤버의 메일·전화는 톱니바퀴에서 13기 비밀번호(Settings 탭)로 로그인한 사람에게만 보이고, 로그인하면 멤버 정보를 고칠 수 있습니다.
+
 ## 강의 자료
 - **슬라이드 (20장, 발표자 노트 포함)**: https://claude.ai/artifact/YJfXH1CnwM5Aygo664RQL9
-- **기록부 앱 (구글 시트 DB)**: https://master.cap89.com/#records
+- **기록부 앱 (구글 시트 DB)**: https://master.cap89.com/lab/#records
 - **실습 가이드 웹페이지**: https://claude.ai/artifact/BSvErnr9RpgBmL6jeWwsPz · 웹사이트: https://master.cap89.com (원본: `index.html`)
 
 ## 구성
@@ -13,12 +22,13 @@
 | `sheets/수업나눔기록부_샘플.csv` | 실습용 가상 데이터. 구글 시트에서 **파일 → 가져오기**로 불러와 시트 이름을 `기록부`로 바꿉니다. |
 | `apps-script/Code.gs` | 메뉴 추가, 미제출자 안내 메일, 결과 보고서 문서 생성 예제 |
 | `apps-script/Api.gs` | 시트를 DB로 쓰는 웹 앱 API (`doGet` 목록, `doPost` 등록·상태 변경, 편집 코드 확인) |
-| `app/index.html` | 예전 주소 호환용 — 첫 화면의 기록부 메뉴(`/#records`)로 이동 |
+| `app/index.html` | 예전 주소 호환용 — 실습 페이지의 기록부 메뉴(`/lab/#records`)로 이동 |
 | `apps-script/appsscript.json` | 앱스 스크립트 설정 (시간대 Asia/Seoul, V8) |
 | `apps-script/.clasp.json.example` | clasp 연결용 설정 예시 |
 | `docs/prompts.md` | 단계별 프롬프트 모음 |
 | `docs/github-clasp.md` | STEP 3: clasp로 GitHub 연결하기 |
-| `index.html` | 사이트 전체 — 상단 탭 메뉴(홈·단계·기록부·프롬프트·체크리스트·코드), https://master.cap89.com |
+| `index.html` | 경기 초등 수석 13기 주 페이지 |
+| `lab/index.html` | 실습 페이지 — 상단 탭 메뉴(홈·단계·기록부·프롬프트·체크리스트·코드) |
 
 ## 구글 시트를 DB로 쓰기 (기록부 앱)
 - DB 시트: `13기 연수` 스프레드시트의 `기록부` 탭 (A 날짜 · B 교사 · C 교과 · D 유형 · E 보고서 · F 이메일 · G 안내발송일)
